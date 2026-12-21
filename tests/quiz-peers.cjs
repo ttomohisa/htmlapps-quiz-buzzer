@@ -1,9 +1,11 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { builds, fits, offer, reply, apply, connected, pair, openRound } = require('./quiz-browser.cjs');
+const { builds, engine, fits, offer, reply, apply, connected, pair, openRound } = require('./quiz-browser.cjs');
 
 async function multiPlayer(visit, { count = 3, url } = {}) {
-  const host = await visit({ url });
+  // Firefox can suppress a mouse click in another context immediately after
+  // a simulated touch. Keep the host's mouse independent of the players.
+  const host = await visit({ url, separateHost: engine === 'firefox' });
   const players = [];
   for (let i = 0; i < count; i++) {
     players.push(await visit({
@@ -83,8 +85,8 @@ async function multiPlayer(visit, { count = 3, url } = {}) {
   await first.waitForSelector('#playerView[data-phase="ready"]');
   const score = await first.textContent('#myPoints');
   assert.match(score, /^[12]点$/);
-  await first.click('#leave');
-  await first.click('#appConfirmOk');
+  await first.tap('#leave');
+  await first.tap('#appConfirmOk');
   await host.waitForSelector('#hostPlayers li[data-seat="1"].is-offline');
   await host.click('#hostPlayers [data-seat="1"] .manage-seat');
   await host.click('#pairAgain');
