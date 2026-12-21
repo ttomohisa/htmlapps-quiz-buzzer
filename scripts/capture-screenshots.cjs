@@ -11,9 +11,23 @@ const shot = (page, name) => page.screenshot({
 run(async visit => {
   const host = await visit();
   await shot(host, 'screenshot-home.png');
+  const shared = await visit();
+  await shared.click('#localStart');
+  await shared.check('input[value="4"]');
+  const names = ['あおい', 'はると', 'こはる', 'そうた'];
+  for (const [i, name] of names.entries()) {
+    await shared.locator('#localInputs input').nth(i).fill(name);
+  }
+  await shared.click('#beginLocal');
+  await shared.click('#openRound');
+  await shared.mouse.move(0, 0);
+  await shot(shared, 'screenshot-shared.png');
+  await shared.close();
+
   const players = [];
-  for (const name of ['あおい', 'はると', 'こはる', 'そうた']) {
+  for (const name of names) {
     const phone = await visit({ width: 390, height: 844 });
+    if (!players.length) await shot(phone, 'screenshot-home-mobile.png');
     await pair(host, phone, name);
     players.push(phone);
   }
@@ -24,10 +38,11 @@ run(async visit => {
     await host.click('#nextRound');
   }
   await openRound(host, ...players);
+  await host.mouse.move(0, 0);
   await shot(players[1], 'screenshot-mobile.png');
   await players[1].tap('#buzzer');
   await host.waitForSelector('#judgeCorrect');
   await host.locator('#appToast.show').waitFor({ state: 'hidden' });
   await shot(host, 'screenshot.png');
-  console.log('Captured Quiz Buzzer roles, host and live player');
+  console.log('Captured Quiz Buzzer roles, shared keyboard, host and live player');
 }).catch(error => { console.error(error); process.exitCode = 1; });

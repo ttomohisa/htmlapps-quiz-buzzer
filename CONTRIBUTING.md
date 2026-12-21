@@ -11,7 +11,7 @@ pwsh -NoProfile -File scripts/check-powershell-syntax.ps1
 pwsh -NoProfile -File scripts/check-repository.ps1
 ```
 
-Edit `src/index.template.html`, `src/illustrations.svg`, `src/quiz.css`, `src/quiz.js`, `src/app.js` and the pairing component as needed. Running the check also generates `dist/index.html`, `dist/index.self-extract.html` and the readable `quiz-buzzer.html`. Commit the regenerated root copy with source changes. Leave `dist/` and `release/` untracked. Use [the dependency workflow](docs/DEPENDENCIES.md) for upgrades.
+Edit `src/index.template.html`, `src/icons.svg`, `src/quiz.css`, `src/quiz.js`, `src/app.js` and the pairing component as needed. Running the check also generates `dist/index.html`, `dist/index.self-extract.html` and the readable `quiz-buzzer.html`. Commit the regenerated root copy with source changes. Leave `dist/` and `release/` untracked. Use [the dependency workflow](docs/DEPENDENCIES.md) for upgrades.
 
 ## Checks
 

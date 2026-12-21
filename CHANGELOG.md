@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- Match the Browser Kitty template across role selection, pairing, host, player and shared-device screens.
+- Remove decorative illustrations and raised buttons. Highlight the answering player, time to receipt and current score.
+- Keep the active phone buzzer red and show each shared-screen key directly on its button.
+
+[Release notes](docs/releases/v1.0.1.md)
+
 ## 1.0.0
 
 First release of Quiz Buzzer / 早押しボタン.

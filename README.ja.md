@@ -6,7 +6,7 @@
 
 ![第7問の司会画面。4人のうち、はるとが解答権を得たところ](assets/screenshot.png)
 
-[最初の画面](assets/screenshot-home.png)　·　[参加者のスマホ画面](assets/screenshot-mobile.png)
+[最初の画面（PC）](assets/screenshot-home.png)　·　[最初の画面（スマホ）](assets/screenshot-home-mobile.png)　·　[参加者のスマホ画面](assets/screenshot-mobile.png)　·　[1台で4人対戦](assets/screenshot-shared.png)
 
 ## できること
 

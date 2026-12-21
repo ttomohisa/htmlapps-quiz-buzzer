@@ -5,7 +5,7 @@ param(
   [bool]$RequireCanonicalIcon = $true,
   [string[]]$ForbiddenPlaceholders = @(
     "__WEBRTC_PAIRING__",
-    "__QUIZ_ARTWORK__",
+    "__QUIZ_ICONS__",
     "__QUIZ_STYLES__",
     "__QUIZ_ENGINE__",
     "__QUIZ_APP__",

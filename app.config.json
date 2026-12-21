@@ -3,9 +3,9 @@
   "name": "Quiz Buzzer",
   "nameJa": "早押しボタン",
   "slug": "quiz-buzzer",
-  "version": "1.0.0",
-  "description": "Connect phones on the same Wi-Fi to see who buzzes in first.",
-  "descriptionJa": "同じWi-Fiのスマホをつないで、誰が一番早く押したかを判定します。",
+  "version": "1.0.1",
+  "description": "Use phones on the same Wi-Fi as buzzers.",
+  "descriptionJa": "同じWi-Fiのスマホを早押しボタンにできます。",
   "defaultLanguage": "auto",
   "repository": {
     "owner": "ttomohisa",

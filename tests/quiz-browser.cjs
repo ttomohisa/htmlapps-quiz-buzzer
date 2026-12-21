@@ -9,11 +9,14 @@ const builds = ['index.html', 'index.self-extract.html'].map(name =>
 const engine = process.env.BK_BROWSER || 'chromium';
 
 async function run(suite) {
-  const browser = await require('playwright')[engine].launch();
+  const launcher = require('playwright')[engine];
+  const browser = await launcher.launch();
+  let hostBrowser;
   const problems = [];
   // browser.newPage creates a fresh isolated context for each host/player.
-  async function visit({ url = builds[0], width = 1360, height = 900, locale = 'ja-JP', init } = {}) {
-    const page = await browser.newPage({
+  async function visit({ url = builds[0], width = 1360, height = 900, locale = 'ja-JP', init, separateHost } = {}) {
+    if (separateHost) hostBrowser ??= await launcher.launch();
+    const page = await (separateHost ? hostBrowser : browser).newPage({
       viewport: { width, height }, hasTouch: width <= 820, locale, reducedMotion: 'reduce'
     });
     page.setDefaultTimeout(12000);
@@ -31,7 +34,7 @@ async function run(suite) {
     await suite(visit, browser);
     assert.deepEqual(problems, [], 'Browser errors or unexpected requests');
   } finally {
-    await browser.close();
+    await Promise.all([browser.close(), hostBrowser?.close()]);
   }
 }
 

@@ -6,7 +6,7 @@ Turn phones on the same Wi-Fi into buzzers and see the first player and everyone
 
 ![The host has locked question 7 for Haruto and can judge the answer. Four players are connected.](assets/screenshot.png)
 
-[Role selection](assets/screenshot-home.png) · [Player’s phone](assets/screenshot-mobile.png)
+[Role selection](assets/screenshot-home.png) · [Mobile start screen](assets/screenshot-home-mobile.png) · [Player’s phone](assets/screenshot-mobile.png) · [Shared screen](assets/screenshot-shared.png)
 
 ## Features
 

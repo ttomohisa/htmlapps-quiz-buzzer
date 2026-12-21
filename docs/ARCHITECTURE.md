@@ -14,7 +14,7 @@ src/index.template.html      App shell, templates, Help and translations
 src/quiz.js                  Game state and validation
 src/app.js                   UI, audio and WebRTC integration
 src/quiz.css                 App layout and touch controls
-src/illustrations.svg        Inline artwork and symbols
+src/icons.svg                Inline control icons
 build-standalone.ps1         Dependency lock verification, embed, and build
 scripts/check-dependency-updates.ps1  Update discovery/reporting
 scripts/update-dependency.ps1          Reviewed upgrade helper
@@ -89,7 +89,7 @@ The update checker is a repository-maintenance network operation. It does not ru
 Each of these placeholders occurs once in the source template.
 
 - `__WEBRTC_PAIRING__`
-- `__QUIZ_ARTWORK__`
+- `__QUIZ_ICONS__`
 - `__QUIZ_STYLES__`
 - `__QUIZ_ENGINE__`
 - `__QUIZ_APP__`
