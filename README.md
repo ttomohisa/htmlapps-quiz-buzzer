@@ -38,7 +38,7 @@ Use the same Wi-Fi and the same version of the app on all devices. Start with th
 
 **Fullscreen** is available to hosts and players. Use the button at the top right. While expanded, supported browsers try to keep the screen awake. The device may override this in power saving mode.
 
-**On a shared screen**, choose **Play on one device** and select the number of players. Tap the individual pads or use the corresponding keys. They are `A L` for two, `A G L` for three and `A F J L` for four.
+**On a shared screen**, choose **Play on one device** and select the number of players. Each player has a [round buzzer with their name and score](assets/screenshot-shared-three.png). Tap it or press the corresponding key. They are `A L` for two, `A G L` for three and `A F J L` for four.
 
 ## Privacy
 

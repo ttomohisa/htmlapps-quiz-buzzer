@@ -82,28 +82,40 @@ async function checkRoleLayout(page) {
   }
 }
 
-async function checkGameLayout(page, width) {
+async function padPositions(page, count) {
+  const buttons = await page.locator('#localPads .pad').evaluateAll(pads => pads.map(pad => {
+    const { x, y, width, height } = pad.getBoundingClientRect();
+    const style = getComputedStyle(pad);
+    return { x, y, width, height, radius: style.borderRadius, clipped: pad.scrollHeight > pad.clientHeight + 1 };
+  }));
+  assert.equal(buttons.length, count);
+  for (const { x, y, width, height, radius, clipped } of buttons) {
+    assert.equal(radius, '50%', 'Every state of the shared buzzer has a circular edge');
+    assert.ok(Math.abs(width - height) < 1, 'The button must be a circle at ' + width + '×' + height);
+    assert.ok(width >= 44 && Math.abs(width - buttons[0].width) < 1, 'Equal touch targets');
+    assert.ok(x >= 0 && x + width <= page.viewportSize().width + 1);
+    assert.ok(y >= 0 && y + height <= page.viewportSize().height + 1, 'Every player can reach their pad');
+    assert.ok(!clipped, 'The player, key and points fit inside the button');
+  }
+  return buttons.map(({ x, y, width, height }) => [x, y, width, height].map(Math.round));
+}
+
+async function checkGameLayout(page, width, count = 4) {
   await page.click('#localStart');
-  await page.check('input[value="4"]');
+  await page.check('input[value="' + count + '"]');
   await page.locator('#localInputs input').first().fill('長い名前のプレイヤーです');
   await fits(page, 'shared setup');
   await page.click('#beginLocal');
   await fits(page, 'standby');
-  const positions = () => page.locator('#localPads .pad').evaluateAll(elements => elements.map(el => {
-    const r = el.getBoundingClientRect();
-    return [r.x, r.y, r.width, r.height].map(Math.round);
-  }));
-  await page.click('#openRound');
-  await fits(page, 'four active pads');
+  const positions = () => padPositions(page, count);
   const targets = await positions();
+  await page.click('#openRound');
+  await fits(page, count + ' active pads');
+  assert.deepEqual(await positions(), targets, 'Opening should keep the same circles');
   const pads = page.locator('#localPads button:enabled');
-  assert.equal(await pads.count(), 4);
-  assert.deepEqual(await pads.locator('kbd').allTextContents(), ['A', 'F', 'J', 'L']);
-  for (const pad of await pads.all()) {
-    const { y, width: w, height: h } = await pad.boundingBox();
-    assert.ok(w >= 44 && h >= 44);
-    assert.ok(y >= 0 && y + h <= page.viewportSize().height + 1, 'Every player can reach their pad');
-  }
+  const keys = { 2: ['A', 'L'], 3: ['A', 'G', 'L'], 4: ['A', 'F', 'J', 'L'] };
+  assert.deepEqual(await pads.locator('kbd').allTextContents(), keys[count]);
+  if (count === 3) assert.equal(new Set(targets.map(rect => rect[1])).size, 1, 'Three players share one row');
   if (width <= 820) await pads.first().tap();
   else await page.keyboard.press('a');
   await fits(page, 'judging a long name');
@@ -123,7 +135,7 @@ async function checkGameLayout(page, width) {
   assert.deepEqual(await positions(), targets);
   await page.click('#quickNext');
   assert.deepEqual(await positions(), targets);
-  assert.equal(await page.locator('.pad:enabled').count(), 4);
+  assert.equal(await page.locator('.pad:enabled').count(), count);
   await page.click('#endGame');
   await fits(page, 'end dialog');
   await page.click('#appConfirmOk');
@@ -159,4 +171,10 @@ run(async visit => {
     await page.close();
     console.log('Quiz Buzzer ' + engine + ' JA/EN layout, help and game passed at ' + width + 'x' + height);
   }
+  for (const [count, width, height] of [[2, 390, 844], [3, 412, 732], [3, 320, 568]]) {
+    const page = await visit({ width, height, url: builds[count % 2] });
+    await checkGameLayout(page, width, count);
+    await page.close();
+  }
+  console.log('Quiz Buzzer ' + engine + ' circular controls for 2, 3 and 4 players passed');
 }).catch(error => { console.error(error); process.exitCode = 1; });

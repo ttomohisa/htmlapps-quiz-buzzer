@@ -3,7 +3,7 @@
   "name": "Quiz Buzzer",
   "nameJa": "早押しボタン",
   "slug": "quiz-buzzer",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Use phones on the same Wi-Fi as buzzers.",
   "descriptionJa": "同じWi-Fiのスマホを早押しボタンにできます。",
   "defaultLanguage": "auto",
