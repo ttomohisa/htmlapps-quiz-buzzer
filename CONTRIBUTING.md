@@ -1,41 +1,39 @@
-# Contributing
+# Contributing to Quiz Buzzer
 
-## Development principles
+Read [the app contract](AGENTS.md), [game specification](APP_SPEC.md) and [architecture](docs/ARCHITECTURE.md). Keep the Japanese and English interfaces, Help, both READMEs and the screenshots in sync.
 
-- Preserve a one-file release artifact.
-- Keep runtime network access disabled unless the product specification explicitly changes the trust model.
-- Prefer understandable browser-native code.
-- Treat smartphone interaction, keyboard operation, and accessibility as core requirements.
-- Keep dependencies exact, minimal, auditable, license-compatible, and synchronized with `dependencies.lock.json`.
-- Prefer reversible action + Undo over pre-action confirmation when recovery is reliable.
-- If the app exports files, expose a user-editable output filename with a sensible default and predictable extension.
-- For file/media processing, invalidate stale async results when the primary source changes.
+## Build
 
-## Workflow
+Use PowerShell 7, tar, Node 24 and npm. The first build downloads packages into the ignored `.cache/` directory. The build verifies their archives against `dependencies.lock.json`. Only the two browser libraries declared in `dependencies.json` are bundled. Playwright is test tooling.
 
-1. Update `APP_SPEC.md` before changing behavior.
-2. Modify `src/index.template.html`, configuration, or build scripts.
-3. Do not edit generated `dist/index.html`.
-4. For dependency changes, use `scripts/sync-dependency-lock.ps1` / `scripts/update-dependency.ps1` and review upstream release notes. Scheduled dependency Issues are notifications, not approval to upgrade.
-5. Run `scripts/check-repository.ps1`.
-6. Review `dist/build-size-report.json` for unexpected size growth.
-7. Test direct local opening and the main user flow, including a user-edited export filename when applicable.
-8. Update README files, changelog, notices, and security documentation when relevant.
+```powershell
+pwsh -NoProfile -File scripts/check-powershell-syntax.ps1
+pwsh -NoProfile -File scripts/check-repository.ps1
+```
 
-## Pull requests
+Edit `src/index.template.html`, `src/illustrations.svg`, `src/quiz.css`, `src/quiz.js`, `src/app.js` and the pairing component as needed. Running the check also generates `dist/index.html`, `dist/index.self-extract.html` and the readable `quiz-buzzer.html`. Commit the regenerated root copy with source changes. Leave `dist/` and `release/` untracked. Use [the dependency workflow](docs/DEPENDENCIES.md) for upgrades.
 
-Describe:
+## Checks
 
-- User-visible behavior changed.
-- Architecture or dependency changes.
-- Desktop, mobile, keyboard, and language checks performed.
-- Build and no-network verification results.
-- Known limitations.
+```powershell
+node --test tests/release.test.cjs tests/component-contracts.test.cjs tests/webrtc-scan-guide.test.mjs tests/webrtc-camera.test.mjs tests/webrtc-lifecycle.test.mjs
+npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.58.2
+npx playwright install chromium firefox webkit
+foreach ($engine in 'chromium', 'firefox', 'webkit') {
+  $env:BK_BROWSER = $engine
+  foreach ($suite in 'starter-layout', 'starter-behavior', 'components') {
+    node "tests/$suite.browser.cjs"
+    if ($LASTEXITCODE -ne 0) { throw "Failed $engine $suite" }
+  }
+}
+$env:BK_BROWSER = 'chromium'
+node scripts/capture-screenshots.cjs
+```
 
-A pull request should not add a remote runtime resource, unpinned package, generated-only fix, or undocumented user-data flow.
+The two `starter-` filenames are entry points shared with the template workflows. They run the quiz’s layout and gameplay checks. `component-contracts.test.cjs` loads the quiz engine cases. Chromium also runs real multi-player WebRTC sessions and scans rendered QR images through simulated camera streams. Set `BK_TEST_RTC=1` to run the multi-player cases on another browser with support for direct local connections. Browser automation requires permission to communicate locally. Check physical phones separately using [the device checklist](VERIFY_OFFLINE.md).
 
-## Help content checklist
+The screenshot script pairs four real browser contexts and plays six rounds before capturing the seventh. Avoid including pairing codes, personal information or diagnostic details in public images.
 
-When a pull request changes the user workflow, also update the in-app help section between `APP:HELP:BEGIN` and `APP:HELP:END`. Update the matching `data-i18n` keys in `translations.ja` and `translations.en` outside those markers. Confirm the dialog opens from the upper-right button, follows the selected language, closes by button / `Esc` / backdrop click, and remains usable on a narrow mobile viewport.
+## Releases
 
-Run the common Node unit tests and Chromium/Firefox/WebKit regression checks when touching shared UI, release scripts or WebRTC. When changing the starter slug, [replace the browser and translation checks](AGENTS.md#starting-a-new-app) in the same PR. Real-device camera/QR/OS share behavior remains a separate release check. Keep both READMEs, the component API guides, and actual screenshots/source ZIP synchronized.
+Use a pull request. Review the two workflow logs for actual browser test runs. Follow [the release process](docs/RELEASING.md) for new versions.

@@ -339,3 +339,17 @@ Do not close pairing UI, switch to the live application state, or tear down the 
 The centered QR guide is square (76% of the shorter preview side), measured on resize and rotation. Decoding still uses the full frame with its aspect ratio preserved. Scanner generation and request IDs invalidate stale camera/decoder work on close or switch. Diagnostic details are collapsed by default and retain the last meaningful candidate-pair statistics. Preserve the generic `readyChannelLabel` contract and `iceServers: []`.
 
 Delayed QR encoding/rendering is guarded by the current role, attempt and render request. When the designated readiness channel closes, readiness is invalidated even if transport remains connected; the app receives a disconnected state and callback. Recovery on the current connection emits a connected state with `recovered: true`. Treat `onConnected` as first-ready for that peer attempt. Automated mock tests supplement but do not replace the real-device checklist.
+
+## Quiz Buzzer integration
+
+The host mounts an independent controller per seat. The application supplies its own role buttons and calls `startHost()` and `startJoin()`. Pair one player at a time. Remove the panel after identity and state exchange, keep its controller alive for gameplay, then call `destroy()` on removal or exit.
+
+| Option | Quiz Buzzer use |
+| --- | --- |
+| `dataChannelLabel` | `quiz-buzzer-v1` for ordered, reliable game messages |
+| `payloadPrefix`, `qrPrefix` | `bkqb1` and `bkqbq1` distinguish the app’s signal and frames |
+| `matchInvitations` | Include the host’s invitation identifier in both descriptions and reject an answer for another invitation. Accept a single data section and local host candidates. |
+| `copy` | Override keys in `ja` and `en`. A key with the suffix `Manual` can describe the text-code path when its disclosure is open. |
+| `autoStartJoinScanner` | Disabled when a player explicitly chooses text codes. Opening the manual panel stops a running camera. |
+
+The invitation identifier helps detect mismatched replies. It does not identify a person. Hosts should confirm who holds the new device when reconnecting an offline seat. The app-opening QR carries only the hosted page URL with `#join`. The animated connection QR is private. See [the game protocol](ARCHITECTURE.md#webrtc-and-reusable-components).

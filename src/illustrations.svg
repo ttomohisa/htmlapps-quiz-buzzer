@@ -1,0 +1,145 @@
+<svg class="artwork" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="0" height="0">
+  <defs>
+    <linearGradient id="monitorCase" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#395d5b"/><stop offset=".38" stop-color="#203f40"/><stop offset="1" stop-color="#112b30"/>
+    </linearGradient>
+    <linearGradient id="stand" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#315854"/><stop offset="1" stop-color="#90bab1"/>
+    </linearGradient>
+    <linearGradient id="screen" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#228673"/><stop offset=".6" stop-color="#0f6656"/><stop offset="1" stop-color="#095246"/>
+    </linearGradient>
+    <linearGradient id="mic" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#132c30"/><stop offset=".28" stop-color="#395754"/><stop offset=".57" stop-color="#284647"/><stop offset="1" stop-color="#102729"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".3" y2="1">
+      <stop stop-color="#ffed8d"/><stop offset=".7" stop-color="#ffcc4d"/><stop offset="1" stop-color="#f2a339"/>
+    </linearGradient>
+    <linearGradient id="chrome">
+      <stop stop-color="#73938f"/><stop offset=".18" stop-color="#cadfd8"/><stop offset=".35" stop-color="#f8fbf8"/><stop offset=".62" stop-color="#bed7d0"/><stop offset="1" stop-color="#6f918b"/>
+    </linearGradient>
+    <linearGradient id="baseRim">
+      <stop stop-color="#203139"/><stop offset=".16" stop-color="#4c6062"/><stop offset=".45" stop-color="#273b41"/><stop offset=".78" stop-color="#18282e"/><stop offset="1" stop-color="#34474b"/>
+    </linearGradient>
+    <linearGradient id="baseTop" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#788a8b"/><stop offset=".6" stop-color="#42555c"/><stop offset="1" stop-color="#35494d"/>
+    </linearGradient>
+    <linearGradient id="buttonSkirt">
+      <stop stop-color="#d33625"/><stop offset=".24" stop-color="#f24430"/><stop offset=".48" stop-color="#e82c22"/><stop offset=".78" stop-color="#bd201e"/><stop offset="1" stop-color="#98201c"/>
+    </linearGradient>
+    <radialGradient id="buttonTop" cx=".36" cy=".18" r=".78">
+      <stop stop-color="#ff9681"/><stop offset=".38" stop-color="#ff6652"/><stop offset=".82" stop-color="#ff4937"/><stop offset="1" stop-color="#ef3328"/>
+    </radialGradient>
+    <pattern id="micGrid" patternUnits="userSpaceOnUse" width="4.5" height="4.5" patternTransform="rotate(20)">
+      <circle cx="2" cy="2" r="1.15" fill="#294346" opacity=".58"/>
+    </pattern>
+    <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0" fill="currentColor"/></symbol>
+    <symbol id="art-host" viewBox="0 0 320 220">
+      <ellipse cx="159" cy="186" rx="112" ry="13" fill="#204f48" opacity=".09"/>
+      <ellipse cx="159" cy="186" rx="68" ry="7" fill="#204f48" opacity=".12"/>
+      <path d="M139 147h39l7 30h-53Z" fill="url(#stand)" stroke="#163a36" stroke-width="3.5"/>
+      <rect x="112" y="176" width="94" height="11" rx="5.5" fill="#1a3737"/>
+      <rect x="116" y="176" width="86" height="5.5" rx="2.75" fill="#70918a"/>
+      <rect x="52" y="36" width="214" height="123" rx="14" fill="#122c2d"/>
+      <rect x="52" y="32" width="214" height="123" rx="14" fill="url(#monitorCase)" stroke="#122c2d" stroke-width="3"/>
+      <path d="M61 36q2-1 6-1h184q8 0 11 6" fill="none" stroke="#abc9b8" stroke-width="1.5" opacity=".55" stroke-linecap="round"/>
+      <rect x="62" y="42" width="194" height="99" rx="6" fill="url(#screen)" stroke="#0a302e" stroke-width="2"/>
+      <path d="M63 92V49q0-6 6-6h89Z" fill="#b7f9e4" opacity=".12"/>
+      <path d="M95 141v-28q0-4 4-4h35v32Z" fill="#b2dfd1"/>
+      <path d="M185 141v-24h35q4 0 4 4v20Z" fill="#73bfae"/>
+      <path d="M135 141V96q0-4 4-4h41q4 0 4 4v45" fill="url(#gold)"/>
+      <path d="M109 120q5-7 10-2c4 6-9 9-9 13h10m80-7q10-4 10 2c0 3-3 3-5 3 9-1 6 8-5 5" fill="none" stroke="#13564b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M152 109l8-5v23" fill="none" stroke="#805120" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M140 64l11 5 8-12 8 12 11-5-5 17h-28Z" stroke="#ffc446" stroke-width="3" stroke-linejoin="round" fill="url(#gold)"/>
+      <path d="M147 86h24" stroke="#ffc446" stroke-width="3" stroke-linecap="round"/>
+      <g fill="none" stroke-linecap="round" stroke-width="3.5">
+        <path d="M102 65l5 6m96 13 5-4m-83 6-8-2" stroke="#f4fbdf"/>
+        <path d="M123 59l-2 7m97 29 3 5m-140-12 6-3m104-27 1 4" stroke="#ffc446"/>
+        <path d="M229 63l-4 5m-32 29-2 6" stroke="#81e9c2"/>
+      </g>
+      <circle cx="159" cy="149" r="2.1" fill="#9ce1c6"/>
+      <g transform="translate(57 118) rotate(35)">
+        <path d="M-14 17h28L7 84q-1 5-5 5h-4q-4 0-5-5Z" fill="url(#mic)" stroke="#112e32" stroke-width="3"/>
+        <path d="M-11 31h22" stroke="#ffcf54" stroke-width="5"/>
+        <path d="M-5 76V42" stroke="#9abfb6" stroke-width="2.5" opacity=".6" stroke-linecap="round"/>
+        <circle r="23" fill="url(#chrome)" stroke="#102f32" stroke-width="3"/>
+        <circle r="21.5" fill="url(#micGrid)"/>
+        <path d="M-22-3q22 8 44 0" stroke="#294246" fill="none" stroke-width="4"/>
+        <path d="M-22-5q22 8 44 0" stroke="#e2f2eb" fill="none" stroke-width="2"/>
+      </g>
+      <use href="#spark" x="20" y="48" width="20" height="20" color="#2d9b83"/>
+      <use href="#spark" x="274" y="113" width="26" height="26" color="#f5b837"/>
+      <path d="M268 22l10-13m0 24 17-7m-15 18 12 2" stroke="#11826a" fill="none" stroke-linecap="round" stroke-width="5"/>
+      <circle cx="286" cy="89" r="3.5" fill="#8ecfbc"/>
+      <circle cx="84" cy="174" r="4" fill="#e9b23d"/>
+    </symbol>
+    <symbol id="art-button" viewBox="0 0 320 220">
+      <ellipse cx="161" cy="179" rx="123" ry="21" fill="#6e2d27" opacity=".08"/>
+      <ellipse cx="161" cy="177" rx="99" ry="17" fill="#4b2127" opacity=".13"/>
+      <path d="M54 128v22a106 41 0 0 0 212 0v-22" fill="url(#baseRim)" stroke="#172a30" stroke-width="4"/>
+      <ellipse cx="160" cy="127" rx="106" ry="42" fill="url(#baseTop)" stroke="#1c2d31" stroke-width="3"/>
+      <ellipse cx="160" cy="124" rx="91" ry="35" fill="#182b2f" stroke="#93a4a5" stroke-width="2"/>
+      <path d="M74 114v9a86 33 0 0 0 172 0v-9" fill="url(#chrome)"/>
+      <ellipse cx="160" cy="114" rx="86" ry="33" fill="#a9bfbe" stroke="#e8eeea" stroke-width="2"/>
+      <ellipse cx="160" cy="113" rx="81" ry="31" fill="#6d2624"/>
+      <path d="M83 109C84 74 107 54 160 54s76 20 77 55c3 45-157 45-154 0Z" fill="url(#buttonSkirt)" stroke="#a52320" stroke-width="3"/>
+      <path d="M87 97c5-28 29-43 73-43s68 15 73 43c4 41-151 41-146 0Z" fill="url(#buttonTop)"/>
+      <path d="M101 80q15-19 53-19m12 0 6 1" fill="none" stroke="#ffd2be" stroke-linecap="round" stroke-width="5" opacity=".87"/>
+      <path d="M96 114c25 22 110 23 130-3" stroke="#ff7964" fill="none" stroke-width="2" opacity=".7"/>
+      <path d="M166 69l-33 25 22 1-7 20 40-29-23-1 12-16Z" fill="#ac271f" opacity=".38" transform="translate(0 3)"/>
+      <path d="M166 69l-33 25 22 1-7 20 40-29-23-1 12-16Z" fill="#fff9e7" stroke="#fff9e7" stroke-linejoin="round" stroke-width="2"/>
+      <g stroke="#0d2125" stroke-width="4" stroke-linecap="round"><path d="M209 170v6m8-8v6m8-9v6m8-9v6"/></g>
+      <rect x="146" y="175" width="28" height="7" rx="3.5" fill="#0d2527"/>
+      <rect x="149" y="176.5" width="22" height="4" rx="2" fill="#82e5b4"/>
+      <path d="M128 36l-8-15m39 10V12m31 24 10-16" fill="none" stroke="#ee5036" stroke-width="6" stroke-linecap="round"/>
+      <path d="M50 36l29 20-15 2 12 20-32-25 16-1Z" fill="#ffc74f" stroke="#fbb63d" stroke-linejoin="round" stroke-width="3"/>
+      <path d="M265 41l-24 16 12 3-12 18 29-22-14-2Z" fill="#ffc74f" stroke="#fbb63d" stroke-linejoin="round" stroke-width="3"/>
+      <use href="#spark" x="21" y="80" width="22" height="22" color="#f38c71"/>
+      <use href="#spark" x="273" y="102" width="22" height="22" color="#f39357"/>
+      <circle cx="226" cy="33" r="3.5" fill="#f4b589"/>
+      <circle cx="36" cy="142" r="4" fill="#ffc655"/>
+    </symbol>
+    <symbol id="art-local" viewBox="0 0 100 68">
+      <g stroke-linejoin="round" stroke-width="2.8">
+        <g transform="translate(7 16) rotate(-10 19 20)" stroke="#9f3730">
+          <rect x="0" y="0" width="40" height="42" rx="9" fill="#e95c49"/>
+          <rect x="0" y="-5" width="40" height="40" rx="9" fill="#ffecdf"/>
+          <path d="M12 23 20 5 28 23m-12-6h8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(53 14) rotate(11 20 20)" stroke="#185c56">
+          <rect width="40" height="42" rx="9" fill="#47a794"/>
+          <rect y="-5" width="40" height="40" rx="9" fill="#dbf5ed"/>
+          <path d="M14 6v17h13" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="art-crown" viewBox="0 0 90 64">
+      <path d="M15 46 8 16l22 14L45 7l15 23 22-14-7 30Z" fill="url(#gold)" stroke-linejoin="round" stroke="#ed9e27" stroke-width="3"/>
+      <g fill="#f5b238"><circle cx="8" cy="15" r="5"/><circle cx="82" cy="15" r="5"/><circle cx="45" cy="7" r="5"/></g>
+      <path d="M18 55h54" stroke="#eca129" stroke-linecap="round" stroke-width="6"/>
+      <path d="M45 22l6 8-6 8-6-8Z" fill="#fffbea"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3" stroke-width="2.5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 1 5 5m0-5-5 5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M3 9h6V3m12 6h-6V3M3 15h6v6m12-6h-6v6"/></symbol>
+    <symbol id="i-start" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 2 8"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5m2 3c2.5.8 4 2.7 4 5.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v11H2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.5" r="4"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8c6-5.4 14-5.4 20 0M5 12c4.2-3.7 9.8-3.7 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8L21 9h-8l2-7Z" fill="currentColor"/></symbol>
+    <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 1.5-1.5M12 10v4l3 1"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="m10 2-1 3-3 1-2 0-2 4 2 2v1l-2 2 2 4 3-1 2 1 1 3h4l1-3 2-1 3 1 2-4-2-2v-1l2-2-2-4-3 0-2-1-1-3Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="19" cy="12" r="1.1"/></g></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zM14 14h2v2m5-2v3m-7 4v-1m4-1v2h3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+  </defs>
+</svg>

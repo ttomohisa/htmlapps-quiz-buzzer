@@ -4,6 +4,11 @@ param(
   [bool]$RequireNetworkBlock = $true,
   [bool]$RequireCanonicalIcon = $true,
   [string[]]$ForbiddenPlaceholders = @(
+    "__WEBRTC_PAIRING__",
+    "__QUIZ_ARTWORK__",
+    "__QUIZ_STYLES__",
+    "__QUIZ_ENGINE__",
+    "__QUIZ_APP__",
     "__APP_CONFIG_JSON__",
     "__BUILD_MANIFEST_JSON__",
     "__EMBEDDED_ASSET_BUNDLE_JSON__",
