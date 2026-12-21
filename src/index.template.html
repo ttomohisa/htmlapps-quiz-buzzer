@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f6f8f6">
+  <meta name="theme-color" content="#f5f5f2">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <title>早押しボタン / Quiz Buzzer</title>
   <link rel="icon" href="__APP_ICON_DATA_URI__">
@@ -12,19 +12,19 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f6f8f6;
+      --bg: #f5f5f2;
       --surface: #ffffff;
-      --surface-muted: #eff4f1;
-      --surface-hover: #e9f0ed;
-      --text: #1c2d2a;
-      --muted: #566863;
-      --line: #dbe3df;
-      --line-strong: #abbfb7;
-      --accent: #11614f;
+      --surface-muted: #f0f0ed;
+      --surface-hover: #e9e9e5;
+      --text: #20211f;
+      --muted: #666963;
+      --line: #dadbd6;
+      --line-strong: #bfc1ba;
+      --accent: #16624f;
       --accent-hover: #0e503f;
-      --accent-soft: #e3f3ed;
+      --accent-soft: #e1f0ea;
       --danger: #b3261e;
-      --focus: #1768a0;
+      --focus: #4d8bc7;
       --shadow-sm: 0 1px 2px rgba(25, 28, 24, .08), 0 1px 6px rgba(25, 28, 24, .04);
       --shadow-md: 0 12px 34px rgba(25, 28, 24, .10);
       --radius: 12px;
@@ -434,31 +434,33 @@
     </div>
 
     <!-- APP:BEGIN -->
-    __QUIZ_ARTWORK__
+    __QUIZ_ICONS__
     <section id="homeView" class="view" data-i18n-aria-label="chooseRole">
       <div class="role-grid">
-        <button class="role-card host-card" id="hostStart" type="button" aria-labelledby="hostAction" aria-describedby="hostDesc">
-          <span class="role-art"><svg viewBox="0 0 320 220" aria-hidden="true"><use href="#art-host"/></svg></span>
-          <span class="role-copy">
-            <strong data-i18n="host">司会者</strong>
-            <span id="hostDesc" data-i18n="hostDesc"></span>
-          </span>
-          <span class="role-cta"><span data-i18n="hostAction" id="hostAction"></span><svg class="glyph"><use href="#i-arrow"/></svg></span>
-        </button>
-        <button class="role-card player-card" id="joinStart" type="button" aria-haspopup="dialog" aria-labelledby="joinAction" aria-describedby="joinDesc">
-          <span class="role-art"><svg viewBox="0 0 320 220" aria-hidden="true"><use href="#art-button"/></svg></span>
-          <span class="role-copy">
-            <strong data-i18n="player">参加者</strong>
-            <span id="joinDesc" data-i18n="joinDesc"></span>
-          </span>
-          <span class="role-cta"><span data-i18n="joinAction" id="joinAction"></span><svg class="glyph"><use href="#i-arrow"/></svg></span>
+        <section class="role">
+          <h2 data-i18n="host">司会者</h2>
+          <p id="hostDesc" data-i18n="hostDesc"></p>
+          <button class="button primary" id="hostStart" type="button" aria-describedby="hostDesc">
+            <svg class="glyph"><use href="#i-monitor"/></svg>
+            <span data-i18n="hostAction"></span>
+          </button>
+        </section>
+        <section class="role">
+          <h2 data-i18n="player">参加者</h2>
+          <p id="joinDesc" data-i18n="joinDesc"></p>
+          <button class="button secondary" id="joinStart" type="button" aria-haspopup="dialog" aria-describedby="joinDesc">
+            <svg class="glyph"><use href="#i-qr"/></svg>
+            <span data-i18n="joinAction"></span>
+          </button>
+        </section>
+      </div>
+      <div class="shared-option">
+        <p id="localDesc" data-i18n="localDesc"></p>
+        <button type="button" class="button secondary" id="localStart" aria-haspopup="dialog" aria-describedby="localDesc">
+          <svg class="glyph"><use href="#i-keyboard"/></svg>
+          <span data-i18n="localAction"></span>
         </button>
       </div>
-      <button type="button" class="local-card" id="localStart" aria-haspopup="dialog" aria-labelledby="localAction" aria-describedby="localDesc">
-        <svg class="key-art" viewBox="0 0 100 68" aria-hidden="true"><use href="#art-local"/></svg>
-        <span class="local-copy"><strong id="localAction" data-i18n="localAction"></strong><span id="localDesc" data-i18n="localDesc"></span></span>
-        <svg class="glyph"><use href="#i-next"/></svg>
-      </button>
     </section>
 
     <section id="pairView" class="view" hidden>
@@ -484,16 +486,13 @@
         <section class="stage">
           <div class="stage-top"><strong class="question" id="round"></strong><span class="phase-tag" id="phase"></span></div>
           <div class="display" role="status" aria-live="polite" aria-atomic="true">
-            <svg class="stage-art" id="stageArt" viewBox="0 0 320 220" aria-hidden="true"><use href="#art-button"/></svg>
-            <svg class="crown" id="winnerArt" viewBox="0 0 90 64" aria-hidden="true" hidden><use href="#art-crown"/></svg>
-            <div class="result-disc" id="rulingArt" hidden><svg class="glyph"><use href="#i-check"/></svg></div>
             <h2 id="result" class="display-result" dir="auto" tabindex="-1"></h2>
             <p class="result-sub"><svg class="glyph" id="timeIcon" hidden><use href="#i-time"/></svg><span id="resultSub"></span></p>
           </div>
           <div class="round-actions">
             <div class="primary-actions">
               <button type="button" class="button primary" id="openRound"><svg class="glyph"><use href="#i-start"/></svg><span></span></button>
-              <button type="button" class="button good" id="judgeCorrect" hidden><svg class="glyph"><use href="#i-circle"/></svg><span data-i18n="correctAction"></span></button>
+              <button type="button" class="button primary" id="judgeCorrect" hidden><svg class="glyph"><use href="#i-circle"/></svg><span data-i18n="correctAction"></span></button>
               <button type="button" class="button bad" id="judgeWrong" hidden><svg class="glyph"><use href="#i-close"/></svg><span data-i18n="wrongAction"></span></button>
               <button type="button" class="button primary" id="nextRound" hidden><span data-i18n="nextQuestion"></span><svg class="glyph"><use href="#i-arrow"/></svg></button>
             </div>
@@ -509,7 +508,7 @@
             <h2><svg class="glyph"><use href="#i-users"/></svg><span data-i18n="players"></span></h2>
             <span id="connectedCount"></span>
           </div>
-          <div class="roster-empty" id="rosterEmpty"><svg class="glyph"><use href="#i-qr"/></svg><p data-i18n="emptyPlayers"></p></div>
+          <p class="roster-empty" id="rosterEmpty" data-i18n="emptyPlayers"></p>
           <ol class="players" id="hostPlayers"></ol>
           <button id="addPlayer" type="button" class="button secondary"><svg class="glyph"><use href="#i-add"/></svg><span data-i18n="addPlayer"></span></button>
           <p class="roster-note" id="addNote"></p>
@@ -535,10 +534,7 @@
           <p id="playerDetail"></p>
         </div>
         <button id="buzzer" type="button" aria-keyshortcuts="Space" class="buzzer" disabled>
-          <span class="dome">
-            <svg class="glyph" aria-hidden="true"><use href="#i-bolt"/></svg>
-            <strong id="buzzLabel"></strong>
-          </span>
+          <strong id="buzzLabel"></strong>
         </button>
         <button class="button primary" type="button" id="rejoin" hidden><svg class="glyph"><use href="#i-reset"/></svg><span data-i18n="rejoin"></span></button>
       </div>
@@ -807,12 +803,12 @@
           "localBadge": "端末同士で直接通信",
           "host": "司会者",
           "player": "参加者",
-          "hostDesc": "早押しの受付と正誤判定、得点を管理します。",
-          "joinDesc": "スマホを自分の早押しボタンにします。",
+          "hostDesc": "最大8人の早押しと得点を管理します。",
+          "joinDesc": "司会者のQRを読み取って参加します。",
           "hostAction": "司会を始める",
           "joinAction": "クイズに参加",
           "localAction": "この端末だけで遊ぶ",
-          "localDesc": "2〜4人で画面をタップ、またはキーボードで早押し。",
+          "localDesc": "2〜4人で画面やキーボードを共有します。",
           "playerCount": "参加人数",
           "two": "2人",
           "three": "3人",
@@ -891,7 +887,7 @@
           "cameraFailed": "カメラを開けません。権限を確認するか、コードで接続してください。",
           "copyFailed": "コピーできません。選択されたコードを手動でコピーしてください。",
           "players": "参加者",
-          "standings": "みんなの得点",
+          "standings": "参加者の得点",
           "addPlayer": "参加者を追加",
           "emptyPlayers": "QRコードで参加者のスマホを1台ずつつなぎます。",
           "count": "{n}人接続中",
@@ -923,15 +919,15 @@
           "question": "第{n}問",
           "ready": "受付前",
           "open": "受付中",
-          "locked": "解答権",
-          "correct": "正解！",
+          "locked": "解答中",
+          "correct": "正解",
           "miss": "不正解",
           "noPlayers": "参加者を待っています",
-          "noPlayersHint": "参加者を追加して、早押しを始めましょう。",
-          "readyMain": "準備はいいですか？",
-          "readyHint": "問題を読み、好きなタイミングで受付を開始します。",
+          "noPlayersHint": "「参加者を追加」からスマホを接続してください。",
+          "eligibleCount": "解答可能 {n}人",
+          "readyHint": "問題を読み上げ、受付を開始してください。",
           "openMain": "早押し受付中",
-          "openHint": "一番早く押した人が解答できます。",
+          "openHint": "最初に押した人が解答できます。",
           "noOnline": "接続を待っています",
           "noOnlineHint": "参加者の接続を確認してください。",
           "start": "受付を開始",
@@ -952,25 +948,25 @@
           "offline": "切断",
           "unstable": "再接続中…",
           "out": "お休み",
-          "yourTurn": "あなたが一番！",
-          "yourWin": "正解！ +1点",
-          "yourMiss": "残念、不正解",
-          "yourWait": "司会者の合図を待とう",
-          "openPlayer": "早押しスタート！",
+          "yourTurn": "あなたの番です",
+          "yourWin": "正解 +1点",
+          "yourMiss": "不正解",
+          "yourWait": "受付前",
+          "openPlayer": "早押し受付中",
           "waitPlayer": "受付が始まるとボタンが赤くなります。",
           "excluded": "この問題はお休みです",
           "untilNext": "次の問題をお待ちください。",
           "answering": "{name} が解答中",
-          "rightAnswer": "{name} が正解！",
+          "rightAnswer": "{name} が正解",
           "wrongAnswer": "{name} は不正解",
           "awaitReopen": "受付の再開をお待ちください。",
           "awaitJudge": "答えを声に出してください。",
-          "buzz": "押す！",
+          "buzz": "押す",
           "standby": "待機中",
           "sent": "送信中",
-          "first": "一番乗り",
+          "first": "解答中",
           "stop": "受付終了",
-          "pressHint": "ボタンをタップ、またはスペースキー",
+          "pressHint": "タップまたはスペースキーで早押し",
           "otherFirst": "今回はほかの人が先に押しました。",
           "lost": "司会者との接続が切れました",
           "lostHint": "司会者に再接続用のQRを表示してもらってください。",
@@ -1007,8 +1003,8 @@
           "localBadge": "Direct device connection",
           "host": "Host",
           "player": "Player",
-          "hostDesc": "Open the buzzers, judge answers and keep score.",
-          "joinDesc": "Turn your phone into a buzzer.",
+          "hostDesc": "Run the quiz and keep score for up to 8 players.",
+          "joinDesc": "Scan the host’s QR code to use your phone as a buzzer.",
           "hostAction": "Host a quiz",
           "joinAction": "Join a quiz",
           "localAction": "Play on one device",
@@ -1124,11 +1120,11 @@
           "ready": "Standby",
           "open": "Open",
           "locked": "First to buzz",
-          "correct": "Correct!",
+          "correct": "Correct",
           "miss": "Incorrect",
           "noPlayers": "Waiting for players",
           "noPlayersHint": "Add a player to get started.",
-          "readyMain": "Ready to play?",
+          "eligibleCount": "{n} eligible",
           "readyHint": "Read your question, then open the buzzers when ready.",
           "openMain": "Buzzers are open",
           "openHint": "First to buzz gets to answer.",
@@ -1152,23 +1148,23 @@
           "offline": "Offline",
           "unstable": "Reconnecting…",
           "out": "Out",
-          "yourTurn": "You’re first!",
-          "yourWin": "Correct! +1",
+          "yourTurn": "Your turn to answer",
+          "yourWin": "Correct +1",
           "yourMiss": "Incorrect",
           "yourWait": "Wait for the host",
-          "openPlayer": "Buzz in now!",
+          "openPlayer": "Buzzers are open",
           "waitPlayer": "The button turns red when you can buzz.",
           "excluded": "You’re out for this question",
           "untilNext": "Wait for the next question.",
           "answering": "{name} buzzed first",
-          "rightAnswer": "{name} is correct!",
+          "rightAnswer": "{name} is correct",
           "wrongAnswer": "{name} missed",
           "awaitReopen": "Wait for the host to reopen the buzzers.",
           "awaitJudge": "Say your answer out loud.",
-          "buzz": "BUZZ!",
+          "buzz": "Buzz",
           "standby": "Wait",
           "sent": "Sent",
-          "first": "First!",
+          "first": "First to buzz",
           "stop": "Closed",
           "pressHint": "Tap the button or press Space",
           "otherFirst": "Someone else buzzed first.",

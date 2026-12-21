@@ -379,7 +379,7 @@ $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]:
 $assetBundleJson = ConvertTo-SafeJson $assetBundle 50
 $replacements = [ordered]@{
   "__WEBRTC_PAIRING__" = [System.IO.File]::ReadAllText((Join-Path $Root "components/webrtc-qr-pairing.html"), [System.Text.Encoding]::UTF8)
-  "__QUIZ_ARTWORK__" = [System.IO.File]::ReadAllText((Join-Path $Root "src/illustrations.svg"), [System.Text.Encoding]::UTF8)
+  "__QUIZ_ICONS__" = [System.IO.File]::ReadAllText((Join-Path $Root "src/icons.svg"), [System.Text.Encoding]::UTF8)
   "__QUIZ_STYLES__" = [System.IO.File]::ReadAllText((Join-Path $Root "src/quiz.css"), [System.Text.Encoding]::UTF8)
   "__QUIZ_ENGINE__" = [System.IO.File]::ReadAllText((Join-Path $Root "src/quiz.js"), [System.Text.Encoding]::UTF8)
   "__QUIZ_APP__" = [System.IO.File]::ReadAllText((Join-Path $Root "src/app.js"), [System.Text.Encoding]::UTF8)
@@ -390,7 +390,7 @@ $replacements = [ordered]@{
 }
 $replacementExpectedCounts = @{
   "__WEBRTC_PAIRING__" = 1
-  "__QUIZ_ARTWORK__" = 1
+  "__QUIZ_ICONS__" = 1
   "__QUIZ_STYLES__" = 1
   "__QUIZ_ENGINE__" = 1
   "__QUIZ_APP__" = 1

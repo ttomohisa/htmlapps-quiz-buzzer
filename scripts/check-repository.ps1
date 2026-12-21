@@ -40,7 +40,7 @@ $required = @(
   "docs\WEBRTC_QR_PAIRING.ja.md",
   "examples\dependencies.webrtc-qr.json",
   "src\index.template.html",
-  "src\illustrations.svg",
+  "src\icons.svg",
   "src\quiz.css",
   "src\quiz.js",
   "src\app.js",
@@ -251,7 +251,7 @@ if ([string]::IsNullOrWhiteSpace([string]$app.slug)) { throw "app.config.json: s
 if ([string]::IsNullOrWhiteSpace([string]$app.version)) { throw "app.config.json: version is required" }
 
 # Both single-file variants must include all quiz screens and the pairing API.
-foreach ($token in @('id="hostView"', 'id="playerView"', 'id="localPads"', 'id="buzzer"', '__QUIZ_ENGINE__', '__QUIZ_APP__', '__QUIZ_ARTWORK__', '__QUIZ_STYLES__', '__WEBRTC_PAIRING__')) {
+foreach ($token in @('id="hostView"', 'id="playerView"', 'id="localPads"', 'id="buzzer"', '__QUIZ_ENGINE__', '__QUIZ_APP__', '__QUIZ_ICONS__', '__QUIZ_STYLES__', '__WEBRTC_PAIRING__')) {
   if (-not $sourceText.Contains($token)) { throw "Missing Quiz Buzzer source marker: $token" }
 }
 foreach ($dependencyId in @('jsqr','qrcode-generator')) {

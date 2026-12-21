@@ -65,6 +65,23 @@ async function checkHelp(page,language){
 }
 
 
+async function checkRoleLayout(page) {
+  const controls = page.locator('#homeView button');
+  assert.equal(await controls.count(), 3);
+  for (const control of await controls.all()) {
+    const box = await control.boundingBox();
+    assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height + 1,
+      'All three start actions should be visible without scrolling');
+    assert.ok(await control.getAttribute('aria-describedby'));
+  }
+  // Only small action icons belong in the chooser.
+  for (const graphic of await page.locator('#homeView svg, #homeView img').all()) {
+    const box = await graphic.boundingBox();
+    assert.ok(box.width <= 24 && box.height <= 24);
+    assert.equal(await graphic.getAttribute('aria-hidden'), 'true');
+  }
+}
+
 async function checkGameLayout(page, width) {
   await page.click('#localStart');
   await page.check('input[value="4"]');
@@ -76,13 +93,18 @@ async function checkGameLayout(page, width) {
   await fits(page, 'four active pads');
   const pads = page.locator('#localPads button:enabled');
   assert.equal(await pads.count(), 4);
+  assert.deepEqual(await pads.locator('kbd').allTextContents(), ['A', 'F', 'J', 'L']);
   for (const pad of await pads.all()) {
-    const { width: w, height: h } = await pad.boundingBox();
+    const { y, width: w, height: h } = await pad.boundingBox();
     assert.ok(w >= 44 && h >= 44);
+    assert.ok(y >= 0 && y + h <= page.viewportSize().height + 1, 'Every player can reach their pad');
   }
   if (width <= 820) await pads.first().tap();
   else await page.keyboard.press('a');
   await fits(page, 'judging a long name');
+  assert.equal(await page.textContent('#result'), '長い名前のプレイヤーです');
+  assert.equal(await page.locator('.pad.is-winner').count(), 1);
+  assert.ok(await page.isVisible('#timeIcon'));
   await page.click('#judgeWrong');
   await fits(page, 'reopening');
   await page.click('#endGame');
@@ -110,6 +132,7 @@ run(async visit => {
         assert.ok(bounds.height >= 44 && bounds.width >= 44, id);
       }
       await fits(page, 'home ' + language);
+      await checkRoleLayout(page);
       await checkHelp(page, language);
       await page.click('#joinStart');
       await fits(page, 'nickname');

@@ -36,7 +36,7 @@ function displayView(next, focus = '') {
   AppToast.dismiss();
   // In landscape use the entire short viewport for the controls. The header
   // remains available by scrolling back up.
-  const compact = ['host', 'player'].includes(next) && matchMedia('(max-height:500px) and (min-width:540px)').matches;
+  const compact = ['host', 'player'].includes(next) && matchMedia('(max-height:500px) and (min-width:480px)').matches;
   window.scrollTo({ left: 0, top: compact ? $('.app-header').offsetHeight : 0, behavior: 'instant' });
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
@@ -153,7 +153,6 @@ for (let i = 0; i < 4; i++) {
   input.maxLength = Quiz.maxName;
   input.spellcheck = false;
   input.autocomplete = 'off';
-  row.dataset.seat = i + 1;
   row.append(make('kbd', ''), input);
   $('#localInputs').append(row);
 }
@@ -192,13 +191,10 @@ function buildPads() {
   game.players.forEach((player, i) => {
     const pad = make('button', 'pad');
     pad.type = 'button';
-    pad.dataset.seat = player.id;
     pad.setAttribute('aria-keyshortcuts', keys[i]);
     const name = make('strong', 'pad-name', player.name);
     name.dir = 'auto';
-    const cap = make('span', 'pad-cap');
-    cap.append(make('kbd', '', keys[i]));
-    pad.append(name, cap, make('span', 'pad-info'));
+    pad.append(name, make('kbd', '', keys[i]), make('span', 'pad-info'));
     bindBuzzer(pad, () => receiveBuzz(player.id, game.turn));
     pads.append(pad);
   });
@@ -280,11 +276,7 @@ function renderBoard() {
   $('#hostView').dataset.phase = phase;
   label('#modeName', t(local ? 'localMode' : 'host'));
   label('#round', t('question', { n: game.round }));
-  label('#phase', t(phase));
-  show('#stageArt', !answered);
-  show('#winnerArt', locked);
-  show('#rulingArt', miss || correct);
-  if (miss || correct) icon('#rulingArt', correct ? 'circle' : 'close');
+  label('#phase', !answered && eligible ? t('eligibleCount', { n: eligible }) : t(phase));
   show('#timeIcon', locked);
   let title, detail;
   if (answered) {
@@ -293,7 +285,7 @@ function renderBoard() {
     if (correct) detail = t('scored', { n: answered.score });
     if (miss) detail = eligible ? t('othersLeft', { n: eligible }) : t('allOut');
   } else {
-    title = t(empty ? 'noPlayers' : !eligible ? 'noOnline' : open ? 'openMain' : 'readyMain');
+    title = t(empty ? 'noPlayers' : !eligible ? 'noOnline' : open ? 'openMain' : 'ready');
     detail = t(empty ? 'noPlayersHint' : !eligible ? 'noOnlineHint' : open ? 'openHint' : 'readyHint');
   }
   label('#result', title);
@@ -674,15 +666,13 @@ function renderPlayer() {
   const viewNode = $('#playerView');
   viewNode.dataset.phase = phase;
   viewNode.classList.toggle('own-answer', mine);
-  viewNode.classList.toggle('is-active', active);
   viewNode.classList.toggle('is-offline', !online);
-  $('#mySeat').dataset.seat = me;
   label('#mySeat', String(me));
   label('#myName', player.name);
   label('#myPoints', pointLabel(player.score));
   label('#connectionState', t(online ? 'online' : client ? 'unstable' : 'offline'));
   label('#playerRound', t('question', { n: game.round }));
-  let title = t('yourWait'), detail = t('waitPlayer'), button = t('standby'), symbol = 'lock';
+  let title = t('yourWait'), detail = t('waitPlayer'), button = t('standby');
   if (!online) {
     title = t(client ? 'unstable' : 'lost');
     detail = t(client ? 'waitingNetwork' : 'lostHint');
@@ -691,17 +681,14 @@ function renderPlayer() {
     title = mine ? t('yourTurn') : t('answering', answer);
     detail = mine ? t('awaitJudge') + ' · ' + stamp(game.elapsed) : t('otherFirst');
     button = t(mine ? 'first' : 'stop');
-    symbol = mine ? 'bolt' : 'lock';
   } else if (phase === 'correct') {
     title = mine ? t('yourWin') : t('rightAnswer', answer);
     detail = t('untilNext');
     button = t(mine ? 'correct' : 'stop');
-    symbol = mine ? 'circle' : 'lock';
   } else if (player.out) {
     title = t(mine ? 'yourMiss' : 'excluded');
     detail = t('untilNext');
     button = t('out');
-    symbol = 'close';
   } else if (phase === 'miss') {
     title = t('wrongAnswer', answer);
     detail = t('awaitReopen');
@@ -709,12 +696,10 @@ function renderPlayer() {
     title = t(active ? 'openPlayer' : 'sent');
     detail = t(active ? 'pressHint' : overdue ? 'noAck' : 'waitingAck');
     button = t(active ? 'buzz' : 'sent');
-    symbol = 'bolt';
   }
   label('#playerResult', title);
   label('#playerDetail', detail);
   label('#buzzLabel', button);
-  icon('#buzzer', symbol);
   $('#buzzer').disabled = !active;
   show('#rejoin', !online);
   show('#buzzer', online);
