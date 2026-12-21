@@ -41,7 +41,12 @@ The host keeps a single game in memory. Shared-device play calls the same engine
 | correct or miss | Undo this ruling | locked |
 | miss | Reopen for eligible players | open |
 | open or locked | Restart the question | ready |
-| open, locked, miss or correct | Next question, clear exclusions | ready |
+| open, locked, miss or correct | Skip or advance to standby, clear exclusions | ready |
+| correct or miss with no eligible players | Start the next question with at least one player online | open |
+
+`Quiz.startNext` checks that the question is complete before clearing exclusions, advancing and opening with a fresh turn. Peers see a single new snapshot. Scores survive both paths. The host's live clock uses tenths of a second for display. Locking records the difference in milliseconds directly from the host clock. Timer ticks never send messages.
+
+Only a confirmed transition from open to locked for this device triggers the optional double vibration. The score list collapses on a new eligible turn, so repeat snapshots and language changes leave it alone. Entering the expanded game requests an optional screen wake lock. Hiding or leaving the expanded view releases it, including late grants. Returning to a visible expanded game requests a fresh lock.
 
 Player names are inserted as text. Each transmitted snapshot contains only known fields. Names and game data are never written to persistent storage. Language and sound use optional local storage. A failed storage access leaves in-memory controls working.
 

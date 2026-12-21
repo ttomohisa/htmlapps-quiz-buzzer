@@ -89,8 +89,13 @@ async function checkGameLayout(page, width) {
   await fits(page, 'shared setup');
   await page.click('#beginLocal');
   await fits(page, 'standby');
+  const positions = () => page.locator('#localPads .pad').evaluateAll(elements => elements.map(el => {
+    const r = el.getBoundingClientRect();
+    return [r.x, r.y, r.width, r.height].map(Math.round);
+  }));
   await page.click('#openRound');
   await fits(page, 'four active pads');
+  const targets = await positions();
   const pads = page.locator('#localPads button:enabled');
   assert.equal(await pads.count(), 4);
   assert.deepEqual(await pads.locator('kbd').allTextContents(), ['A', 'F', 'J', 'L']);
@@ -102,11 +107,23 @@ async function checkGameLayout(page, width) {
   if (width <= 820) await pads.first().tap();
   else await page.keyboard.press('a');
   await fits(page, 'judging a long name');
+  assert.deepEqual(await positions(), targets, 'Buzzing should not move any touch target');
   assert.equal(await page.textContent('#result'), '長い名前のプレイヤーです');
   assert.equal(await page.locator('.pad.is-winner').count(), 1);
+  assert.equal(await page.textContent('.pad.is-winner .pad-result'), await page.textContent('#phase'));
   assert.ok(await page.isVisible('#timeIcon'));
   await page.click('#judgeWrong');
   await fits(page, 'reopening');
+  assert.deepEqual(await positions(), targets, 'A ruling should not shift the controls');
+  await page.click('#openRound');
+  assert.deepEqual(await positions(), targets, 'Reopening must keep the same pad locations');
+  await page.keyboard.press('l');
+  await page.click('#judgeCorrect');
+  await fits(page, 'next question controls');
+  assert.deepEqual(await positions(), targets);
+  await page.click('#quickNext');
+  assert.deepEqual(await positions(), targets);
+  assert.equal(await page.locator('.pad:enabled').count(), 4);
   await page.click('#endGame');
   await fits(page, 'end dialog');
   await page.click('#appConfirmOk');

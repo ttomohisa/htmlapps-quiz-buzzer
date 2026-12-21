@@ -21,6 +21,10 @@ const Quiz = (() => {
   function canOpen(game) {
     return (game.phase === 'ready' || game.phase === 'miss') && game.players.some(eligible);
   }
+  function canStartNext(game) {
+    const complete = game.phase === 'correct' || (game.phase === 'miss' && !canOpen(game));
+    return complete && game.players.some(player => player.online);
+  }
   function add(game, requestedName) {
     if (game.players.length >= maxPlayers || game.phase !== 'ready') return null;
     let id = 1;
@@ -88,6 +92,12 @@ const Quiz = (() => {
     for (const player of game.players) player.out = false;
     return true;
   }
+  function startNext(game, now) {
+    if (!canStartNext(game)) return false;
+    // Drop exclusions and issue a fresh turn before broadcasting a single state.
+    prepare(game, true);
+    return open(game, now);
+  }
   function resetScores(game) {
     if (game.phase !== 'ready') return false;
     game.round = 1;
@@ -127,6 +137,6 @@ const Quiz = (() => {
   }
   return Object.freeze({
     maxPlayers, maxName, keys, create, find, cleanName, eligible, canOpen, add, remove, open, buzz,
-    judge, undo, prepare, resetScores, parse, snapshot, readState
+    judge, undo, prepare, canStartNext, startNext, resetScores, parse, snapshot, readState
   });
 })();
