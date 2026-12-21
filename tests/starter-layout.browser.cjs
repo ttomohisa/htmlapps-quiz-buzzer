@@ -52,7 +52,8 @@ async function checkHelp(page,language){
   assert.ok(await notices.evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight+1));
   assert.ok(await page.locator('#closeHelpButton').evaluate(e=>e.getBoundingClientRect().top>=0));
   await page.keyboard.press('Escape');
-  assert.ok(!(await help.isVisible()));
+  // WebKit can schedule the native dialog close after the Escape key event.
+  await help.waitFor({ state: 'hidden' });
   assert.ok(await openButton.evaluate(e=>document.activeElement===e));
   assert.notEqual(await page.evaluate(()=>getComputedStyle(document.documentElement).overflowY),'hidden');
   await openButton.click();
