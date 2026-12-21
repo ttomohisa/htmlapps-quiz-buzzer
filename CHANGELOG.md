@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Give the live red buzzer a raised edge. Highlight the confirmed first player with a green screen, spoken-answer prompt and time. Keep shared touch targets in place through rulings.
+- Show the elapsed time and eligible count during play. Start the next question in one step or pause on standby. Hosts can use Space, O and X.
+- Return players from the score list when their buzzer opens. Bring the host back to the result when a buzz arrives. Support fullscreen on player devices and request a screen wake lock only in the expanded game.
+
+[Release notes](docs/releases/v1.1.0.md)
+
 ## 1.0.1
 
 - Match the Browser Kitty template across role selection, pairing, host, player and shared-device screens.

@@ -11,18 +11,21 @@ const shot = (page, name) => page.screenshot({
 run(async visit => {
   const host = await visit();
   await shot(host, 'screenshot-home.png');
-  const shared = await visit();
-  await shared.click('#localStart');
-  await shared.check('input[value="4"]');
   const names = ['あおい', 'はると', 'こはる', 'そうた'];
-  for (const [i, name] of names.entries()) {
-    await shared.locator('#localInputs input').nth(i).fill(name);
+  for (const [width, height, suffix] of [[1360, 900, ''], [390, 844, '-mobile']]) {
+    const shared = await visit({ width, height });
+    await shared.click('#localStart');
+    await shared.check('input[value="4"]');
+    for (const [i, name] of names.entries()) {
+      await shared.locator('#localInputs input').nth(i).fill(name);
+    }
+    await shared.click('#beginLocal');
+    await shared.click('#openRound');
+    await shared.mouse.move(0, 0);
+    await shared.waitForFunction(() => parseFloat(document.querySelector('#elapsed').textContent) >= 1);
+    await shot(shared, 'screenshot-shared' + suffix + '.png');
+    await shared.close();
   }
-  await shared.click('#beginLocal');
-  await shared.click('#openRound');
-  await shared.mouse.move(0, 0);
-  await shot(shared, 'screenshot-shared.png');
-  await shared.close();
 
   const players = [];
   for (const name of names) {
@@ -42,7 +45,12 @@ run(async visit => {
   await shot(players[1], 'screenshot-mobile.png');
   await players[1].tap('#buzzer');
   await host.waitForSelector('#judgeCorrect');
+  await players[1].waitForSelector('#playerView.own-answer[data-phase="locked"]');
+  await shot(players[1], 'screenshot-answer.png');
   await host.locator('#appToast.show').waitFor({ state: 'hidden' });
   await shot(host, 'screenshot.png');
-  console.log('Captured Quiz Buzzer roles, shared keyboard, host and live player');
+  await host.click('#judgeCorrect');
+  await host.mouse.move(0, 0);
+  await shot(host, 'screenshot-result.png');
+  console.log('Captured Quiz Buzzer roles, shared keyboard, host, buzzer, first player and result');
 }).catch(error => { console.error(error); process.exitCode = 1; });

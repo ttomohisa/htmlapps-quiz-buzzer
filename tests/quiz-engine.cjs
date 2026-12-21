@@ -122,3 +122,52 @@ test('Messages are bounded. Snapshots validate game, identities, scores and phas
   validState();
   assert.equal(ready.players[1].score, 0, 'snapshots must not be live objects');
 });
+
+
+test('Opening the next question is atomic, keeps scores and gives everyone a fresh turn', () => {
+  const game = table();
+  function rejectAdvance() {
+    const previous = Q.snapshot(game, 1);
+    assert.equal(Q.canStartNext(game), false);
+    assert.equal(Q.startNext(game, 11), false);
+    assert.deepEqual(Q.snapshot(game, 1), previous);
+  }
+  rejectAdvance();
+  Q.open(game, 10);
+  const stale = game.turn;
+  rejectAdvance();
+  Q.buzz(game, 1, stale, 15);
+  rejectAdvance();
+  Q.judge(game, false);
+  rejectAdvance(); // Player 2 is still eligible for this question.
+  Q.open(game, 20);
+  Q.buzz(game, 2, game.turn, 25);
+  Q.judge(game, true);
+  assert.ok(Q.canStartNext(game));
+  assert.ok(Q.startNext(game, 100));
+  assert.equal(game.phase, 'open');
+  assert.equal(game.round, 2);
+  assert.equal(game.answer, null);
+  assert.equal(game.elapsed, 0);
+  assert.ok(game.players.every(Q.eligible));
+  assert.equal(Q.find(game, 2).score, 1);
+  assert.equal(Q.undo(game), false);
+  assert.equal(Q.buzz(game, 1, stale, 101), false);
+  rejectAdvance();
+  assert.ok(Q.buzz(game, 1, game.turn, 227));
+  assert.equal(game.elapsed, 127);
+  assert.ok(Q.judge(game, false));
+  assert.ok(Q.open(game, 230));
+  assert.ok(Q.buzz(game, 2, game.turn, 240));
+  assert.ok(Q.judge(game, false));
+  assert.ok(Q.canStartNext(game));
+  for (const p of game.players) p.online = false;
+  rejectAdvance();
+  Q.find(game, 1).online = true;
+  assert.ok(Q.startNext(game, 400));
+  assert.equal(game.round, 3);
+  assert.equal(Q.find(game, 2).score, 1);
+  assert.ok(Q.eligible(Q.find(game, 1)));
+  assert.equal(Q.eligible(Q.find(game, 2)), false);
+  assert.ok(game.players.every(p => !p.out));
+});

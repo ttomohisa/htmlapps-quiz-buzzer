@@ -6,12 +6,12 @@ Turn phones on the same Wi-Fi into buzzers and see the first player and everyone
 
 ![The host has locked question 7 for Haruto and can judge the answer. Four players are connected.](assets/screenshot.png)
 
-[Role selection](assets/screenshot-home.png) · [Mobile start screen](assets/screenshot-home-mobile.png) · [Player’s phone](assets/screenshot-mobile.png) · [Shared screen](assets/screenshot-shared.png)
+[Role selection](assets/screenshot-home.png) · [Mobile start screen](assets/screenshot-home-mobile.png) · [Live buzzer](assets/screenshot-mobile.png) · [First to buzz](assets/screenshot-answer.png) · [After a ruling](assets/screenshot-result.png) · [Shared keyboard](assets/screenshot-shared.png) · [Shared touchscreen](assets/screenshot-shared-mobile.png)
 
 ## Features
 
 - One host and up to eight connected players. No account or installation required.
-- See who buzzed first, time to receipt, scores and connection status. Optional sound effects and a fullscreen host view.
+- See who buzzed first, time to receipt, scores and connection status. The host can switch sound effects on or off.
 - Share a touchscreen or keyboard with two to four players without a network.
 - Switch between Japanese and English during the game. Open **?** for help.
 
@@ -29,9 +29,14 @@ Use the same Wi-Fi and the same version of the app on all devices. Start with th
 ## Play a round
 
 1. Read a question of your own and select **Open buzzers** when players can answer.
-2. Players tap the red button or press Space. The host locks the first buzz and shows the player’s name. Give answers out loud.
-3. Award one point for a correct answer. A player who misses sits out this question. Select **Reopen for others** to continue with the remaining players. You can undo a ruling before reopening or moving on.
-4. **Next question** puts everyone back on standby. To replace a disconnected phone, before opening the next round use **…** beside the player and choose **Reconnect and keep score**.
+2. Players tap the red button or press Space. Once the host confirms the first buzz, exactly one player sees a green screen with **Your turn**. That player answers out loud.
+3. Award one point for a correct answer. A player who misses sits out the rest of the question. **Reopen for 3**, for example, lets three remaining players try again. Choose **Undo ruling** to correct a mistake before reopening or moving on.
+4. After a correct answer or when no one can answer, **Start question 2** opens the next question immediately. Select **Standby** to pause before the next question.
+5. Add players or change seats on standby. To replace a disconnected phone, use **…** beside the player and choose **Reconnect and keep score**.
+
+**Host shortcuts** work on both a connected host and a shared screen. Use Space to open, reopen or start the next question, `O` for correct and `X` for incorrect. When you tab to another control, Space activates that control.
+
+**Fullscreen** is available to hosts and players. Use the button at the top right. While expanded, supported browsers try to keep the screen awake. The device may override this in power saving mode.
 
 **On a shared screen**, choose **Play on one device** and select the number of players. Tap the individual pads or use the corresponding keys. They are `A L` for two, `A G L` for three and `A F J L` for four.
 

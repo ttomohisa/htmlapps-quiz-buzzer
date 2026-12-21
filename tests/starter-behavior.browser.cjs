@@ -81,6 +81,99 @@ async function localGame(visit, url, count) {
   await page.close();
 }
 
+async function hostControls(visit) {
+  const page = await visit();
+  await page.click('#localStart');
+  await page.check('input[value="2"]');
+  await page.click('#beginLocal');
+  const phase = () => page.getAttribute('#hostView', 'data-phase');
+  const key = name => page.keyboard.press(name);
+  await key('Space');
+  assert.equal(await phase(), 'open');
+  const initial = await page.textContent('#elapsed');
+  await page.waitForFunction(first => document.querySelector('#elapsed').textContent !== first, initial);
+  await key('x');
+  assert.equal(await phase(), 'open');
+  await key('a');
+  assert.equal(await phase(), 'locked');
+  assert.ok(!await page.isVisible('#roundClock'));
+  await page.click('#helpButton');
+  await key('o');
+  await key('Escape');
+  assert.equal(await phase(), 'locked');
+  await key('x');
+  assert.equal(await phase(), 'miss');
+  assert.match(await page.textContent('#openRound span'), /1/);
+  await page.focus('#openRound');
+  await key('Space');
+  await key('a');
+  assert.equal(await phase(), 'open');
+  await key('l');
+  await key('x');
+  assert.equal(await phase(), 'miss');
+  assert.ok(await page.isVisible('#quickNext'));
+  assert.ok(!await page.isVisible('#openRound'));
+  await key('Space');
+  assert.equal(await phase(), 'open');
+  assert.equal(await page.textContent('#round'), '第2問');
+  assert.equal(await page.locator('.pad:enabled').count(), 2);
+  await key('a');
+  await key('o');
+  assert.equal(await phase(), 'correct');
+  assert.equal(await page.textContent('.pad:first-child .pad-info'), '1点');
+  await page.click('#undoJudge');
+  const correct = await page.locator('#judgeCorrect').boundingBox();
+  // A second tap at the same physical point would otherwise hit "Start question 3".
+  await page.mouse.dblclick(correct.x + correct.width * .8, correct.y + correct.height / 2);
+  assert.equal(await phase(), 'correct');
+  await key('Space');
+  assert.equal(await phase(), 'open');
+  assert.equal(await page.textContent('#round'), '第3問');
+  assert.equal(await page.textContent('.pad:first-child .pad-info'), '1点');
+  await page.click('#skipRound');
+  assert.equal(await phase(), 'ready');
+  await page.focus('#sound');
+  await key('Space');
+  assert.equal(await phase(), 'ready', 'Space keeps its native behavior on other buttons');
+  await page.close();
+}
+
+async function expandedGame(visit) {
+  // Model a phone with no native fullscreen and delayed screen wake permission.
+  const page = await visit({ width: 390, height: 844, init: () => {
+    Object.defineProperty(document, 'fullscreenEnabled', { value: false });
+    const state = window.screenTest = { requested: 0, released: 0 };
+    Object.defineProperty(navigator, 'wakeLock', { value: {
+      async request(kind) {
+        if (kind !== 'screen') throw new Error('Unexpected wake lock type');
+        state.requested++;
+        if (state.requested === 1) await new Promise(resolve => { state.grant = resolve; });
+        if (state.requested === 2) throw new DOMException('Power saving', 'NotAllowedError');
+        const lock = new EventTarget();
+        lock.release = async () => { state.released++; lock.dispatchEvent(new Event('release')); };
+        return lock;
+      }
+    } });
+  } });
+  await page.tap('#localStart');
+  await page.tap('#beginLocal');
+  assert.equal(await page.evaluate(() => screenTest.requested), 0);
+  await page.tap('#full');
+  await page.tap('#full');
+  await page.evaluate(() => screenTest.grant());
+  await page.waitForFunction(() => screenTest.released === 1);
+  await page.tap('#full');
+  await page.tap('#openRound');
+  assert.ok(await page.isVisible('body.expanded .pad:enabled'));
+  await page.tap('#full');
+  await page.tap('#full');
+  await page.tap('#endGame');
+  await page.tap('#appConfirmOk');
+  assert.equal(await page.evaluate(() => screenTest.requested), 3);
+  assert.equal(await page.evaluate(() => screenTest.released), 2);
+  await page.close();
+}
+
 async function cameraDenied(visit) {
   const page = await visit({ width: 320, height: 568, init: () => {
     if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = async () => {
@@ -136,6 +229,9 @@ async function pairingControls(visit) {
 run(async visit => {
   await localGame(visit, builds[0], 2);
   await localGame(visit, builds[1], 3);
+  await hostControls(visit);
+  await expandedGame(visit);
+  console.log('Quiz Buzzer ' + engine + ' host shortcuts, clock, all-out, next question, double tap and wake lock cleanup passed');
   await cameraDenied(visit);
   console.log('Quiz Buzzer ' + engine + ' offline workflows, language, keyboard, storage and fallback passed');
   // CI uses Chromium for a real LAN data channel and canvas-backed video.

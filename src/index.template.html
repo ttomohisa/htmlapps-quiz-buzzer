@@ -401,7 +401,7 @@
       .app-confirm-button { min-height: 48px; font-size: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation-duration: .01ms !important; }
     }
     __QUIZ_STYLES__
   </style>
@@ -484,23 +484,31 @@
       </nav>
       <div class="game-layout">
         <section class="stage">
-          <div class="stage-top"><strong class="question" id="round"></strong><span class="phase-tag" id="phase"></span></div>
-          <div class="display" role="status" aria-live="polite" aria-atomic="true">
-            <h2 id="result" class="display-result" dir="auto" tabindex="-1"></h2>
-            <p class="result-sub"><svg class="glyph" id="timeIcon" hidden><use href="#i-time"/></svg><span id="resultSub"></span></p>
-          </div>
-          <div class="round-actions">
-            <div class="primary-actions">
-              <button type="button" class="button primary" id="openRound"><svg class="glyph"><use href="#i-start"/></svg><span></span></button>
-              <button type="button" class="button primary" id="judgeCorrect" hidden><svg class="glyph"><use href="#i-circle"/></svg><span data-i18n="correctAction"></span></button>
-              <button type="button" class="button bad" id="judgeWrong" hidden><svg class="glyph"><use href="#i-close"/></svg><span data-i18n="wrongAction"></span></button>
-              <button type="button" class="button primary" id="nextRound" hidden><span data-i18n="nextQuestion"></span><svg class="glyph"><use href="#i-arrow"/></svg></button>
-            </div>
+          <div class="stage-top">
+            <strong class="question" id="round"></strong>
+            <span id="readyCount" class="phase-tag"></span>
             <div class="secondary-actions">
               <button type="button" class="button quiet" id="undoJudge" hidden><svg class="glyph"><use href="#i-reset"/></svg><span data-i18n="undoJudge"></span></button>
               <button type="button" class="button quiet" id="retryRound" hidden><svg class="glyph"><use href="#i-reset"/></svg><span data-i18n="restart"></span></button>
-              <button type="button" class="button quiet" id="skipRound" hidden><span data-i18n="nextQuestion"></span><svg class="glyph"><use href="#i-next"/></svg></button>
+              <button type="button" class="button quiet" id="skipRound" hidden><span data-i18n="skip"></span><svg class="glyph"><use href="#i-next"/></svg></button>
+              <button type="button" class="button quiet" id="nextRound" hidden><span data-i18n="nextQuestion"></span><svg class="glyph"><use href="#i-next"/></svg></button>
             </div>
+          </div>
+          <div class="display" role="status" aria-live="polite" aria-atomic="true">
+            <h2 id="result" class="display-result" dir="auto" tabindex="-1"></h2>
+            <p class="result-sub">
+              <span class="verdict" id="verdict" hidden><svg class="glyph" id="markIcon"><use href="#i-circle"/></svg><span id="phase"></span></span>
+              <svg class="glyph" id="timeIcon" hidden><use href="#i-time"/></svg><span id="resultSub"></span>
+            </p>
+          </div>
+          <div class="round-actions">
+            <div class="round-clock" id="roundClock" role="timer" hidden>
+              <svg class="glyph"><use href="#i-time"/></svg><span id="elapsed"></span>
+            </div>
+            <button type="button" class="button primary" id="openRound" aria-keyshortcuts="Space"><svg class="glyph"><use href="#i-start"/></svg><span></span><kbd aria-hidden="true">Space</kbd></button>
+            <button type="button" class="button primary" id="judgeCorrect" aria-keyshortcuts="O" hidden><svg class="glyph"><use href="#i-circle"/></svg><span data-i18n="correctAction"></span><kbd aria-hidden="true">O</kbd></button>
+            <button type="button" class="button bad" id="judgeWrong" aria-keyshortcuts="X" hidden><svg class="glyph"><use href="#i-close"/></svg><span data-i18n="wrongAction"></span><kbd aria-hidden="true">X</kbd></button>
+            <button type="button" class="button primary" id="quickNext" aria-keyshortcuts="Space" hidden><svg class="glyph"><use href="#i-start"/></svg><span></span><kbd aria-hidden="true">Space</kbd></button>
           </div>
         </section>
         <aside class="roster" id="roster">
@@ -525,6 +533,7 @@
       <div class="view-bar">
         <button id="leave" class="button quiet" type="button"><svg class="glyph"><use href="#i-back"/></svg><span data-i18n="leave"></span></button>
         <span class="link-state" id="connectionState"></span>
+        <button type="button" class="tool" id="playerFull"><svg class="glyph"><use href="#i-expand"/></svg><span class="tool-label"></span></button>
       </div>
       <div class="player-arena">
         <div class="player-meta"><span class="seat" id="mySeat"></span><strong id="myName" dir="auto"></strong><span class="points" id="myPoints"></span></div>
@@ -534,7 +543,9 @@
           <p id="playerDetail"></p>
         </div>
         <button id="buzzer" type="button" aria-keyshortcuts="Space" class="buzzer" disabled>
+          <svg class="glyph" id="buzzMark" hidden><use href="#i-circle"/></svg>
           <strong id="buzzLabel"></strong>
+          <span id="buzzTime" hidden><svg class="glyph"><use href="#i-time"/></svg><span></span></span>
         </button>
         <button class="button primary" type="button" id="rejoin" hidden><svg class="glyph"><use href="#i-reset"/></svg><span data-i18n="rejoin"></span></button>
       </div>
@@ -655,7 +666,9 @@
       <h3 data-i18n="helpPlay"></h3>
       <p data-i18n="helpRules"></p>
       <p data-i18n="helpJudge"></p>
+      <p data-i18n="helpNext"></p>
       <p data-i18n="helpLocal"></p>
+      <p data-i18n="helpFull"></p>
       <h3 data-i18n="helpPrivacyTitle"></h3>
       <p data-i18n="helpPrivacyBody"></p>
       <h3 data-i18n="helpNotesTitle"></h3>
@@ -893,7 +906,7 @@
           "count": "{n}人接続中",
           "limit": "最大{n}人です。",
           "addNote": "最大8人まで、1台ずつ接続できます。",
-          "waitToEdit": "参加者の追加や変更は、次の問題の受付前にできます。",
+          "waitToEdit": "次の問題の受付前に参加者を変更できます。",
           "playerJoined": "{name} が参加しました",
           "manageSeat": "{name} の接続を管理",
           "repairSeat": "得点を引き継いで再接続",
@@ -920,27 +933,29 @@
           "ready": "受付前",
           "open": "受付中",
           "locked": "解答中",
+          "answerRight": "解答権",
           "correct": "正解",
           "miss": "不正解",
           "noPlayers": "参加者を待っています",
           "noPlayersHint": "「参加者を追加」からスマホを接続してください。",
           "eligibleCount": "解答可能 {n}人",
-          "readyHint": "問題を読み上げ、受付を開始してください。",
+          "readyHint": "問題を読んだら、受付を開始してください。",
           "openMain": "早押し受付中",
-          "openHint": "最初に押した人が解答できます。",
           "noOnline": "接続を待っています",
           "noOnlineHint": "参加者の接続を確認してください。",
           "start": "受付を開始",
-          "reopen": "残りの人で再開",
+          "reopen": "残り{n}人で再開",
           "correctAction": "正解 +1点",
           "wrongAction": "不正解",
-          "undoJudge": "判定を取り消す",
-          "restart": "この問題をやり直す",
-          "nextQuestion": "次の問題へ",
+          "undoJudge": "判定を戻す",
+          "restart": "やり直す",
+          "nextQuestion": "次の問題を準備",
+          "skip": "スキップ",
+          "startNext": "第{n}問を開始",
           "time": "{time} 秒",
-          "scored": "+1点 ・ 合計{n}点",
-          "othersLeft": "この問題はお休みです。残り{n}人で再開できます。",
-          "allOut": "解答できる人がいません。",
+          "scored": "+1点（合計{n}点）",
+          "othersLeft": "この問題はお休み",
+          "allOut": "解答できる人がいません",
           "timing": "司会端末に届いた順で判定します。通信遅延で順番が変わることがあります。",
           "keyboardNote": "各ボタンをタップするか、表示されたキーを押してください。",
           "points": "{n}点",
@@ -949,25 +964,26 @@
           "unstable": "再接続中…",
           "out": "お休み",
           "yourTurn": "あなたの番です",
-          "yourWin": "正解 +1点",
+          "yourWin": "正解！",
+          "pointWon": "+1点",
           "yourMiss": "不正解",
-          "yourWait": "受付前",
+          "yourWait": "開始を待っています",
           "openPlayer": "早押し受付中",
-          "waitPlayer": "受付が始まるとボタンが赤くなります。",
+          "waitPlayer": "赤くなったら押せます。",
           "excluded": "この問題はお休みです",
           "untilNext": "次の問題をお待ちください。",
           "answering": "{name} が解答中",
           "rightAnswer": "{name} が正解",
           "wrongAnswer": "{name} は不正解",
           "awaitReopen": "受付の再開をお待ちください。",
-          "awaitJudge": "答えを声に出してください。",
+          "awaitJudge": "声に出して答えてください。",
           "buzz": "押す",
           "standby": "待機中",
           "sent": "送信中",
-          "first": "解答中",
+          "first": "解答権を獲得",
           "stop": "受付終了",
           "pressHint": "タップまたはスペースキーで早押し",
-          "otherFirst": "今回はほかの人が先に押しました。",
+          "otherFirst": "判定をお待ちください。",
           "lost": "司会者との接続が切れました",
           "lostHint": "司会者に再接続用のQRを表示してもらってください。",
           "rejoin": "もう一度接続",
@@ -988,9 +1004,11 @@
           "helpStep3": "司会者は「返答QRを読み取る」を押します。カメラが映ったら、参加者は「返答QRを表示」を押して司会者に見せます。「参加者を追加」から1人ずつ、最大8人までつなげます。",
           "helpManual": "カメラを使えない場合は、司会者の接続コードを参加者に渡し、参加者が「接続情報を使う」→「返答コードを作る」で作った最新の返答コードを司会者が貼り付けて「返答を適用」を押します。",
           "helpPlay": "早押しと判定",
-          "helpRules": "司会者が「受付を開始」を押すと、参加者のボタンが赤くなります。タップかスペースキーで押してください。最初の1人の名前と、受付から信号が届くまでの時間が表示されます。解答は口頭で伝えます。",
-          "helpJudge": "正解で1点。不正解ならその問題だけお休みです。残りの人で再開できます。受付の再開や次の問題に進む前なら、判定を取り消せます。「次の問題へ」で全員のボタンが待機状態に戻ります。",
+          "helpRules": "司会者が「受付を開始」を押すと、参加者のボタンが赤くなります。タップかスペースキーで押してください。司会画面に最初の1人の名前と、受付から信号が届くまでの時間が表示されます。「あなたの番です」と表示されたら、声に出して答えます。",
+          "helpJudge": "正解で1点。不正解ならその問題だけお休みです。残りの人で受付を再開できます。再開や次の問題へ進む前なら「判定を戻す」で訂正できます。",
+          "helpNext": "「第2問を開始」などのボタンで次の問題の受付がすぐに始まります。参加者の変更や読み上げの時間が必要なら「次の問題を準備」で受付前に進みます。司会者はスペースキーで受付、Oキーで正解、Xキーで不正解を選べます。",
           "helpLocal": "「この端末だけで遊ぶ」では2〜4人で1画面を共有します。受付中に自分のボタンをタップするか、対応する英字キーを押します。",
+          "helpFull": "司会者も参加者も右上の全画面ボタンで表示を広げられます。全画面の間は対応ブラウザで自動消灯を抑えます。省電力設定などによっては画面が消えることがあります。",
           "helpPrivacyTitle": "通信とプライバシー",
           "helpPrivacyBody": "名前、得点、接続状態、早押しと判定の情報は、WebRTCで司会者と参加者の間で共有します。接続サーバーや外部のSTUN・TURNは使いません。カメラ映像は端末内でQRの読み取りだけに使います。接続情報にはネットワーク情報が含まれるため、信頼できる相手にだけ見せてください。",
           "helpNotesTitle": "困ったときは",
@@ -1093,7 +1111,7 @@
           "count": "{n} connected",
           "limit": "Up to {n} players.",
           "addNote": "Connect up to 8 players, one at a time.",
-          "waitToEdit": "Manage players before opening the next question.",
+          "waitToEdit": "Manage players on standby before the next question.",
           "playerJoined": "{name} joined",
           "manageSeat": "Manage {name}’s connection",
           "repairSeat": "Reconnect and keep score",
@@ -1120,27 +1138,29 @@
           "ready": "Standby",
           "open": "Open",
           "locked": "First to buzz",
+          "answerRight": "First",
           "correct": "Correct",
           "miss": "Incorrect",
           "noPlayers": "Waiting for players",
           "noPlayersHint": "Add a player to get started.",
-          "eligibleCount": "{n} eligible",
-          "readyHint": "Read your question, then open the buzzers when ready.",
+          "eligibleCount": "Eligible to buzz · {n}",
+          "readyHint": "Read the question, then open the buzzers.",
           "openMain": "Buzzers are open",
-          "openHint": "First to buzz gets to answer.",
           "noOnline": "Waiting for a connection",
           "noOnlineHint": "Check that the players are connected.",
           "start": "Open buzzers",
-          "reopen": "Reopen for others",
+          "reopen": "Reopen for {n}",
           "correctAction": "Correct +1",
           "wrongAction": "Incorrect",
           "undoJudge": "Undo ruling",
-          "restart": "Restart question",
-          "nextQuestion": "Next question",
+          "restart": "Restart",
+          "nextQuestion": "Standby",
+          "skip": "Skip",
+          "startNext": "Start question {n}",
           "time": "{time} s",
-          "scored": "+1 point · {n} total",
-          "othersLeft": "Out for this question. {n} still eligible.",
-          "allOut": "No players left to answer.",
+          "scored": "+1 pt · {n} total",
+          "othersLeft": "Out this question",
+          "allOut": "No one left to buzz",
           "timing": "The host uses arrival order. Network delay can affect the result.",
           "keyboardNote": "Tap your buzzer or press the key shown on it.",
           "points": "{n} pts",
@@ -1148,12 +1168,13 @@
           "offline": "Offline",
           "unstable": "Reconnecting…",
           "out": "Out",
-          "yourTurn": "Your turn to answer",
-          "yourWin": "Correct +1",
+          "yourTurn": "Your turn",
+          "yourWin": "Correct!",
+          "pointWon": "+1 pt",
           "yourMiss": "Incorrect",
-          "yourWait": "Wait for the host",
+          "yourWait": "Waiting for the host",
           "openPlayer": "Buzzers are open",
-          "waitPlayer": "The button turns red when you can buzz.",
+          "waitPlayer": "Buzz when the button turns red.",
           "excluded": "You’re out for this question",
           "untilNext": "Wait for the next question.",
           "answering": "{name} buzzed first",
@@ -1164,10 +1185,10 @@
           "buzz": "Buzz",
           "standby": "Wait",
           "sent": "Sent",
-          "first": "First to buzz",
+          "first": "You’re first",
           "stop": "Closed",
-          "pressHint": "Tap the button or press Space",
-          "otherFirst": "Someone else buzzed first.",
+          "pressHint": "Tap the button or press Space.",
+          "otherFirst": "Wait for the host’s ruling.",
           "lost": "Host disconnected",
           "lostHint": "Ask the host to show a new QR for your seat.",
           "rejoin": "Pair again",
@@ -1188,9 +1209,11 @@
           "helpStep3": "The host selects “Scan reply QR”. Once the camera preview is visible, the player chooses “Show reply QR” and shows it to the host. Use “Add player” to pair up to eight players, one at a time.",
           "helpManual": "Without cameras, transfer the host’s connection code to the player. Choose “Use connection code” then “Create reply code”. Copy the latest reply code back to the host and select “Apply reply”.",
           "helpPlay": "Play and judge",
-          "helpRules": "The host selects “Open buzzers”. Players tap the red button or press Space. The first player’s name and the time from opening to receipt appear on screen. Answer out loud.",
-          "helpJudge": "A correct answer earns a point. A miss sits out this question. Reopen for others or move on. Undo a ruling before reopening or moving on. “Next question” returns everyone to standby.",
+          "helpRules": "The host selects “Open buzzers”. Players tap the red button or press Space. The host sees who buzzed first and how long it took the signal to arrive. When you see “Your turn”, say your answer out loud.",
+          "helpJudge": "A correct answer earns a point. A player who misses sits out the rest of that question. You can reopen for others or undo your ruling before reopening or moving on.",
+          "helpNext": "“Start question 2” opens the next question immediately. Choose “Standby” to pause first, read the next question or manage players. Hosts can press Space to open the buzzers, O for correct or X for incorrect.",
           "helpLocal": "For 2–4 players sharing one screen, choose “Play on one device”. When the buzzers open, tap your button or press the letter shown on it.",
+          "helpFull": "Hosts and players can expand the game with the fullscreen button. Supported browsers try to keep the screen awake in this mode. Power saving settings may still turn off the screen.",
           "helpPrivacyTitle": "Privacy and connections",
           "helpPrivacyBody": "Names, scores, availability, buzzes and results are shared among paired devices over WebRTC. There is no signaling service or external STUN or TURN. Camera frames are decoded locally. Pairing codes can contain network details. Share them only with trusted people.",
           "helpNotesTitle": "Limits and recovery",

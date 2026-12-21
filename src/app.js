@@ -22,6 +22,7 @@ const dialogOpen = () => Boolean($('dialog[open]'));
 const ask = (title, message, confirmLabel) => AppConfirm.ask({ title, message, confirmLabel, tone: 'danger' });
 const soundKey = APP_CONFIG.slug + ':sound';
 const channelLabel = 'quiz-buzzer-v1';
+const compactGame = matchMedia('(max-height:500px) and (min-width:480px)');
 
 let view = 'home', mode = '', game = null, me = null;
 let pending = null, client = null, editingSeat = null;
@@ -34,12 +35,18 @@ function displayView(next, focus = '') {
   document.body.dataset.view = next;
   for (const section of all('main > .view')) section.hidden = section.id !== next + 'View';
   AppToast.dismiss();
-  // In landscape use the entire short viewport for the controls. The header
-  // remains available by scrolling back up.
-  const compact = ['host', 'player'].includes(next) && matchMedia('(max-height:500px) and (min-width:480px)').matches;
-  window.scrollTo({ left: 0, top: compact ? $('.app-header').offsetHeight : 0, behavior: 'instant' });
+  positionView();
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
+function positionView() {
+  // In landscape use the entire short viewport for the controls. The header
+  // remains available by scrolling back up.
+  const compact = ['host', 'player'].includes(view) && compactGame.matches;
+  window.scrollTo({ left: 0, top: compact ? $('.app-header').offsetHeight : 0, behavior: 'instant' });
+}
+compactGame.addEventListener('change', () => {
+  if (['host', 'player'].includes(view) && !dialogOpen()) positionView();
+});
 
 for (const dialog of all('dialog.setup')) {
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
@@ -58,7 +65,7 @@ function updateTools() {
   const expanded = document.body.classList.contains('expanded');
   for (const [selector, name, text, on] of [
     ['#sound', sound ? 'sound' : 'mute', t(sound ? 'soundOn' : 'soundOff'), sound],
-    ['#full', expanded ? 'shrink' : 'expand', t(expanded ? 'collapse' : 'expand'), expanded]
+    [view === 'player' ? '#playerFull' : '#full', expanded ? 'shrink' : 'expand', t(expanded ? 'collapse' : 'expand'), expanded]
   ]) {
     icon(selector, name);
     label(selector + ' span', text);
@@ -110,26 +117,54 @@ click('#sound', () => {
   updateTools();
   if (sound) { unlockAudio(); chime('open'); }
 });
+// Only try to keep the display awake while the user has expanded the game.
+// The OS can release a wake lock on backgrounding or refuse it in low power mode.
+let wakeLock = null, requestingWake = false;
+function wantsWakeLock() {
+  return document.body.classList.contains('expanded') && document.visibilityState === 'visible';
+}
+async function updateWakeLock() {
+  if (!wantsWakeLock()) {
+    wakeLock?.release().catch(() => {});
+    wakeLock = null;
+    return;
+  }
+  if (wakeLock || requestingWake || !navigator.wakeLock) return;
+  requestingWake = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!wantsWakeLock()) await lock.release();
+    else {
+      wakeLock = lock;
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; }, { once: true });
+    }
+  } catch { /* Fullscreen remains usable when the platform denies the request. */ }
+  finally { requestingWake = false; }
+}
 function expand(on) {
   document.body.classList.toggle('expanded', on);
   updateTools();
-  window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+  updateWakeLock();
+  positionView();
 }
 function closeExpanded() {
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   expand(false);
 }
-click('#full', async () => {
+async function toggleExpanded(event) {
+  if (event.detail) event.currentTarget.blur();
   if (document.body.classList.contains('expanded')) return closeExpanded();
   expand(true);
   // Keep the same distraction-free layout on phones without native fullscreen.
   if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
     try {
       await document.documentElement.requestFullscreen();
-      if (view !== 'host' || !document.body.classList.contains('expanded')) closeExpanded();
+      if (!document.body.classList.contains('expanded')) closeExpanded();
     } catch { /* The in-page layout is already active. */ }
   }
-});
+}
+click('#full', toggleExpanded);
+click('#playerFull', toggleExpanded);
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement) expand(false);
 });
@@ -194,7 +229,8 @@ function buildPads() {
     pad.setAttribute('aria-keyshortcuts', keys[i]);
     const name = make('strong', 'pad-name', player.name);
     name.dir = 'auto';
-    pad.append(name, make('kbd', '', keys[i]), make('span', 'pad-info'));
+    name.toggleAttribute('data-long', Array.from(player.name).length > 7);
+    pad.append(name, make('kbd', '', keys[i]), make('strong', 'pad-result'), make('span', 'pad-info'));
     bindBuzzer(pad, () => receiveBuzz(player.id, game.turn));
     pads.append(pad);
   });
@@ -206,18 +242,32 @@ function updatePads() {
     pad.disabled = game.phase !== 'open' || !Quiz.eligible(player);
     pad.classList.toggle('is-winner', won);
     pad.classList.toggle('is-out', player.out);
-    pad.querySelector('.pad-info').textContent = (player.out ? t('out') + ' · ' : '') + pointLabel(player.score);
+    const outcome = won ? t(game.phase === 'locked' ? 'answerRight' : 'correct') : player.out ? t('out') : '';
+    pad.querySelector('kbd').hidden = !!outcome;
+    pad.querySelector('.pad-result').hidden = !outcome;
+    pad.querySelector('.pad-result').textContent = outcome;
+    pad.querySelector('.pad-info').textContent = pointLabel(player.score);
   });
 }
 document.addEventListener('keydown', event => {
   if (dialogOpen() || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
   if (event.key === 'Escape' && document.body.classList.contains('expanded')) return closeExpanded();
   if (event.target.closest('input,textarea,select,[contenteditable]')) return;
-  if (view === 'host' && mode === 'local') {
-    const index = Quiz.keys[game.players.length].indexOf(event.key.toUpperCase());
-    if (index < 0) return;
+  if (view === 'host') {
+    const key = event.key.toUpperCase();
+    const index = mode === 'local' ? Quiz.keys[game.players.length].indexOf(key) : -1;
+    if (index >= 0) {
+      event.preventDefault();
+      if (!event.repeat) receiveBuzz(game.players[index].id, game.turn);
+      return;
+    }
+    // Keep the native Space action on controls reached by keyboard navigation.
+    if (event.key === ' ' && event.target.closest('a,summary,button:not(#openRound,#quickNext)')) return;
+    const action = key === ' ' ? (Quiz.canStartNext(game) ? '#quickNext' : '#openRound')
+      : key === 'O' ? '#judgeCorrect' : key === 'X' ? '#judgeWrong' : '';
+    if (!action || (event.shiftKey && key === ' ')) return;
     event.preventDefault();
-    if (!event.repeat) receiveBuzz(game.players[index].id, game.turn);
+    if (!event.repeat && !$(action).hidden && !$(action).disabled) $(action).click();
   } else if (view === 'player' && event.key === ' ') {
     if (event.target.closest('a,button:not(#buzzer),summary')) return;
     event.preventDefault();
@@ -264,6 +314,23 @@ function showBoard() {
   renderBoard();
   ($('#openRound').disabled ? $('#result') : $('#openRound')).focus({ preventScroll: true });
 }
+// The running clock is for the host only. The lock always uses the timestamp
+// taken inside the input handler, never this display's last refresh.
+let clockTimer = 0;
+function showClock(running) {
+  show('#roundClock', running);
+  if (!running) {
+    clearInterval(clockTimer);
+    clockTimer = 0;
+    return;
+  }
+  function tick() {
+    const tenths = Math.floor((performance.now() - game.openedAt) / 100) / 10;
+    label('#elapsed', t('time', { time: tenths.toFixed(1) }));
+  }
+  tick();
+  if (!clockTimer) clockTimer = setInterval(tick, 100);
+}
 function renderBoard() {
   const local = mode === 'local', phase = game.phase;
   const answered = Quiz.find(game, game.answer);
@@ -276,26 +343,36 @@ function renderBoard() {
   $('#hostView').dataset.phase = phase;
   label('#modeName', t(local ? 'localMode' : 'host'));
   label('#round', t('question', { n: game.round }));
-  label('#phase', !answered && eligible ? t('eligibleCount', { n: eligible }) : t(phase));
+  show('#readyCount', ready && !empty);
+  label('#readyCount', t('eligibleCount', { n: eligible }));
+  show('.secondary-actions', !ready);
+  show('#verdict', !!answered);
+  show('#markIcon', correct || miss);
+  icon('#markIcon', correct ? 'circle' : 'close');
+  label('#phase', t(locked ? 'answerRight' : phase));
   show('#timeIcon', locked);
+  showClock(open);
   let title, detail;
   if (answered) {
     title = answered.name;
     if (locked) detail = stamp(game.elapsed);
     if (correct) detail = t('scored', { n: answered.score });
-    if (miss) detail = eligible ? t('othersLeft', { n: eligible }) : t('allOut');
+    if (miss) detail = t(eligible ? 'othersLeft' : 'allOut');
   } else {
     title = t(empty ? 'noPlayers' : !eligible ? 'noOnline' : open ? 'openMain' : 'ready');
-    detail = t(empty ? 'noPlayersHint' : !eligible ? 'noOnlineHint' : open ? 'openHint' : 'readyHint');
+    detail = t(empty ? 'noPlayersHint' : !eligible ? 'noOnlineHint' : open ? 'eligibleCount' : 'readyHint', { n: eligible });
   }
   label('#result', title);
   $('#result').toggleAttribute('data-long', !!answered && Array.from(title).length > 9);
   label('#resultSub', detail);
   show('#openRound', ready || (miss && canOpen));
   $('#openRound').disabled = !canOpen;
-  label('#openRound span', t(miss ? 'reopen' : 'start'));
+  label('#openRound span', t(miss ? 'reopen' : 'start', { n: eligible }));
   show('#judgeCorrect', locked);
   show('#judgeWrong', locked);
+  show('#quickNext', correct || (miss && !canOpen));
+  $('#quickNext').disabled = !Quiz.canStartNext(game);
+  label('#quickNext span', t(count ? 'startNext' : 'noOnline', { n: game.round + 1 }));
   show('#nextRound', correct || (miss && !canOpen));
   show('#undoJudge', correct || miss);
   show('#retryRound', locked || open);
@@ -325,18 +402,38 @@ function receiveBuzz(id, turn) {
   if (!game || !Quiz.buzz(game, id, turn, performance.now())) return false;
   chime('buzz');
   publish();
+  // A phone acting as host may be scrolled down to the last seats.
+  if (mode === 'host' && !dialogOpen()) {
+    const stage = $('.stage').getBoundingClientRect();
+    if (stage.top < $('.app-header').getBoundingClientRect().bottom || stage.bottom > innerHeight) positionView();
+  }
   return true;
 }
 function transition(change, tone = '') {
   if (view !== 'host' || !change()) return;
   if (tone) chime(tone);
   publish();
-  if (document.activeElement === document.body) $('#result').focus({ preventScroll: true });
 }
-click('#openRound', () => {
-  unlockAudio();
-  transition(() => Quiz.open(game, performance.now()), 'open');
-});
+// A double tap on a ruling must not open the next question underneath it.
+// Keep intentional presses elsewhere and keyboard shortcuts immediate.
+let lastRuling = null;
+$('.round-actions').addEventListener('click', event => {
+  const action = event.target.closest('button')?.id;
+  if (!action || !event.detail) return;
+  if (action === 'judgeCorrect' || action === 'judgeWrong') {
+    lastRuling = { x: event.clientX, y: event.clientY, at: event.timeStamp };
+  } else if (lastRuling && event.timeStamp - lastRuling.at < 350 &&
+      Math.hypot(event.clientX - lastRuling.x, event.clientY - lastRuling.y) < 16) {
+    event.stopPropagation();
+  }
+}, true);
+for (const [selector, open] of [['#openRound', Quiz.open], ['#quickNext', Quiz.startNext]]) {
+  click(selector, () => {
+    AppToast.dismiss();
+    unlockAudio();
+    transition(() => open(game, performance.now()), 'open');
+  });
+}
 click('#judgeCorrect', () => transition(() => Quiz.judge(game, true), 'correct'));
 click('#judgeWrong', () => transition(() => Quiz.judge(game, false), 'miss'));
 click('#undoJudge', () => transition(() => Quiz.undo(game)));
@@ -520,6 +617,7 @@ function onLost(conn, temporary) {
     publish();
   } else if (client === conn) {
     if (!temporary) client = null;
+    if (!temporary && document.body.classList.contains('expanded')) closeExpanded();
     clearBuzz();
     renderPlayer();
   }
@@ -581,12 +679,27 @@ function receive(conn, message) {
     me = snapshot.me;
   } else if (client !== conn) return;
   const won = snapshot.phase === 'locked' && snapshot.answer === me && game?.phase === 'open';
+  const armed = snapshot.phase === 'open' && snapshot.turn !== game?.turn &&
+    Quiz.eligible(Quiz.find(snapshot, me));
   if (snapshot.turn !== buzzPending) clearBuzz();
   game = snapshot;
-  if (first) displayView('player', '#playerResult');
+  if (first) {
+    displayView('player', '#playerResult');
+    updateTools();
+  }
   renderPlayer();
+  if (armed && !dialogOpen()) {
+    // A player looking at the scores should never miss the next opening.
+    const scores = $('.player-scores');
+    if (scores.contains(document.activeElement)) $('#playerResult').focus({ preventScroll: true });
+    scores.open = false;
+    const box = $('#buzzer').getBoundingClientRect();
+    if (box.top < $('.app-header').getBoundingClientRect().bottom || box.bottom > innerHeight) {
+      $('#buzzer').scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
   if (won) {
-    try { navigator.vibrate?.(70); } catch { /* Optional haptic feedback. */ }
+    try { navigator.vibrate?.([75, 45, 100]); } catch { /* Optional haptic feedback. */ }
   }
 }
 
@@ -665,7 +778,8 @@ function renderPlayer() {
   const active = online && phase === 'open' && !player.out && !buzzPending;
   const viewNode = $('#playerView');
   viewNode.dataset.phase = phase;
-  viewNode.classList.toggle('own-answer', mine);
+  viewNode.classList.toggle('own-answer', online && mine);
+  viewNode.classList.toggle('is-pending', !!buzzPending);
   viewNode.classList.toggle('is-offline', !online);
   label('#mySeat', String(me));
   label('#myName', player.name);
@@ -679,15 +793,15 @@ function renderPlayer() {
     button = t('offline');
   } else if (phase === 'locked') {
     title = mine ? t('yourTurn') : t('answering', answer);
-    detail = mine ? t('awaitJudge') + ' · ' + stamp(game.elapsed) : t('otherFirst');
-    button = t(mine ? 'first' : 'stop');
+    detail = mine ? t('awaitJudge') : t(player.out ? 'excluded' : 'otherFirst');
+    button = t(mine ? 'first' : player.out ? 'out' : 'stop');
   } else if (phase === 'correct') {
     title = mine ? t('yourWin') : t('rightAnswer', answer);
     detail = t('untilNext');
-    button = t(mine ? 'correct' : 'stop');
+    button = t(mine ? 'pointWon' : 'standby');
   } else if (player.out) {
     title = t(mine ? 'yourMiss' : 'excluded');
-    detail = t('untilNext');
+    detail = t(mine ? 'excluded' : 'untilNext');
     button = t('out');
   } else if (phase === 'miss') {
     title = t('wrongAnswer', answer);
@@ -700,12 +814,18 @@ function renderPlayer() {
   label('#playerResult', title);
   label('#playerDetail', detail);
   label('#buzzLabel', button);
+  const first = online && mine && phase === 'locked';
+  show('#buzzTime', first);
+  if (first) label('#buzzTime span', stamp(game.elapsed));
+  show('#buzzMark', online && mine && (phase === 'correct' || phase === 'miss'));
+  icon('#buzzMark', phase === 'correct' ? 'circle' : 'close');
   $('#buzzer').disabled = !active;
   show('#rejoin', !online);
   show('#buzzer', online);
   renderRoster('#playerList', false);
 }
 click('#rejoin', () => {
+  if (document.body.classList.contains('expanded')) closeExpanded();
   dispose(client, true);
   client = null;
   clearBuzz();
@@ -715,10 +835,12 @@ click('#rejoin', () => {
   showName();
 });
 document.addEventListener('visibilitychange', () => {
+  updateWakeLock();
   if (document.visibilityState === 'visible' && view === 'player') send(client, { type: 'sync' });
 });
 
 function finishGame() {
+  showClock(false);
   if (document.body.classList.contains('expanded')) closeExpanded();
   const focus = mode === 'host' ? '#hostStart' : mode === 'local' ? '#localStart' : '#joinStart';
   for (const conn of peers.values()) dispose(conn, true);
@@ -754,7 +876,10 @@ document.addEventListener('app:languagechange', () => {
     pending.ctl.setLanguage(language);
   }
   if (view === 'host') renderBoard();
-  if (view === 'player') renderPlayer();
+  if (view === 'player') {
+    renderPlayer();
+    updateTools();
+  }
 });
 document.body.dataset.view = 'home';
 all('.glyph').forEach(svg => svg.setAttribute('aria-hidden', 'true'));
