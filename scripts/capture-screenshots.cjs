@@ -12,17 +12,24 @@ run(async visit => {
   const host = await visit();
   await shot(host, 'screenshot-home.png');
   const names = ['あおい', 'はると', 'こはる', 'そうた'];
-  for (const [width, height, suffix] of [[1360, 900, ''], [390, 844, '-mobile']]) {
+  for (const [width, height, count, suffix] of [[1360, 900, 4, ''], [390, 844, 4, '-mobile'], [412, 732, 3, '-three']]) {
     const shared = await visit({ width, height });
     await shared.click('#localStart');
-    await shared.check('input[value="4"]');
-    for (const [i, name] of names.entries()) {
-      await shared.locator('#localInputs input').nth(i).fill(name);
+    await shared.check('input[value="' + count + '"]');
+    if (count === 4) {
+      for (const [i, name] of names.entries()) {
+        await shared.locator('#localInputs input').nth(i).fill(name);
+      }
     }
     await shared.click('#beginLocal');
     await shared.click('#openRound');
+    if (count === 3) {
+      await shared.tap('.pad:nth-child(2)');
+      await shared.tap('#judgeCorrect');
+      await shared.tap('#quickNext');
+    }
     await shared.mouse.move(0, 0);
-    await shared.waitForFunction(() => parseFloat(document.querySelector('#elapsed').textContent) >= 1);
+    await shared.waitForFunction(() => parseFloat(document.querySelector('#elapsed').textContent) >= .5);
     await shot(shared, 'screenshot-shared' + suffix + '.png');
     await shared.close();
   }

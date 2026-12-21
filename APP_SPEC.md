@@ -8,7 +8,7 @@ A quiz host and up to eight players use their browsers as a buzzer system. The h
 - From the role chooser, the host generates a fresh connection QR for **one** player. A player enters a nickname, scans it in this app, waits for the host to open the reply scanner and then shows a reply QR. Provide manual codes in both directions. Let the host add each additional player separately without dropping existing connections.
 - Reuse the template pairing component. Use one ordered, reliable WebRTC DataChannel per player, with no signaling service, STUN or TURN. Wait for complete ICE gathering with host candidates. Bind each reply to its own invitation. Require both connected transport and an open designated channel, then exchange identity and state before showing a live player.
 - Closing pairing stops cameras, QR timers and pending attempts. A temporary disconnect suspends input. On recovery the host resends current state. Allow a host to pair a new device into a disconnected seat, retaining the nickname and score.
-- Single-device mode needs no pairing. Set 2, 3 or 4 players and optional nicknames. Each player gets a button and a distinct letter key.
+- Single-device mode needs no pairing. Set 2, 3 or 4 players and optional nicknames. Each player gets a circular button and a distinct letter key. Give all players equal diameters in each layout and keep the buttons circular in every game state.
 
 ## Rounds
 

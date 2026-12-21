@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Give each player a round buzzer on a shared device. Keep the circles equal in size across standby, buzzing and judging, including the three-player row on phones.
+
+[Release notes](docs/releases/v1.1.1.md)
+
 ## 1.1.0
 
 - Give the live red buzzer a raised edge. Highlight the confirmed first player with a green screen, spoken-answer prompt and time. Keep shared touch targets in place through rulings.
