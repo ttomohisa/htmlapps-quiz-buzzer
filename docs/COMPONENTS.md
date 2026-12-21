@@ -268,3 +268,7 @@ Copy only relevant snippets into the app source; localize labels and supply actu
 | `AppBeforeAfter.mount(root, options)` | `set(value), setImages({beforeUrl,afterUrl,width,height,...}), clear(), destroy()` | Provide aligned local images and manage their URLs in the app. |
 
 Lifecycle: keep cancel/retry disabled while the callback is pending even if progress renders again. Closing fullscreen invalidates pending native entry. Media preview is retained on BFCache navigation and disposed on actual page exit. Share is user-initiated OS transfer, not a guarantee of delivery; test on actual supported devices. Local file validation and application-specific translated error messages remain the integrator's responsibility.
+
+## Quiz Buzzer
+
+The builder assembles `components/webrtc-qr-pairing.html` at `__WEBRTC_PAIRING__`. [Pairing options](WEBRTC_QR_PAIRING.md#quiz-buzzer-integration) support manual-code instructions and one invitation per seat. Confirmation dialogs and toasts live in the shell. Game actions and scores live in `src/app.js` and `src/quiz.js`.

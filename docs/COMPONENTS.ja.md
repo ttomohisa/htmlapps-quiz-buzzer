@@ -286,3 +286,7 @@ mobileBar.setEnabled('save', true);
 | `AppBeforeAfter.mount(root, options)` | `set(value), setImages({beforeUrl,afterUrl,width,height,...}), clear(), destroy()` | 位置合わせ済みのローカル画像を渡し、URLはアプリ側で管理します。 |
 
 ライフサイクル：進捗が更新されてもキャンセル・再試行コールバックの実行中はボタンを無効にします。全画面解除は未完了の全画面要求を無効化します。BFCacheによるページ移動ではメディアプレビューを保持し、実際のページ終了時に解放します。共有は利用者が開始するOSへの引き渡しであり、配信完了を保証しません。対応実機で確認してください。ファイル検証と翻訳済みエラー文はアプリ側で実装します。
+
+## 早押しボタン
+
+ビルド時に `__WEBRTC_PAIRING__` に `components/webrtc-qr-pairing.html` を埋め込みます。[接続オプション](WEBRTC_QR_PAIRING.ja.md#早押しボタンでの使い方)で手動コード用の案内や参加者単位の接続識別子を指定できます。確認ダイアログとトーストは共通画面に、ゲーム操作と得点処理は `src/app.js` と `src/quiz.js` にあります。

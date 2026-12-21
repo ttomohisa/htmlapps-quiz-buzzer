@@ -10,7 +10,11 @@ APP_SPEC.md                  Product behavior and acceptance contract
 dependencies.json            Exact npm packages, assets, and update policy
 dependencies.lock.json       Committed tarball SHA-256 lock
 components/                   Reusable source snippets copied/adapted into apps
-src/index.template.html      Editable application source
+src/index.template.html      App shell, templates, Help and translations
+src/quiz.js                  Game state and validation
+src/app.js                   UI, audio and WebRTC integration
+src/quiz.css                 App layout and touch controls
+src/illustrations.svg        Inline artwork and symbols
 build-standalone.ps1         Dependency lock verification, embed, and build
 scripts/check-dependency-updates.ps1  Update discovery/reporting
 scripts/update-dependency.ps1          Reviewed upgrade helper
@@ -24,11 +28,30 @@ dist/build-size-report.json    Generated size and embedded-asset storage report
 `dist/index.html`, `dist/index.self-extract.html`, and the repository-root readable copy are generated and must not be edited manually. The root copy is named from `app.config.json` `repository.name`, with a leading `htmlapps-` removed, and must remain byte-for-byte identical to `dist/index.html`.
 
 
-## Reusable component layer
+## Game state
 
-`components/` contains reusable source snippets for common UI and connection patterns. These files are not loaded at runtime and are not a separate bundle layer. An app copies or adapts the needed CSS, HTML, and JavaScript into `src/index.template.html`, preserving the one-file runtime model. Most components are dependency-free; dependency-aware components use the same pinned embedded-asset pipeline as the rest of the app.
+The host keeps a single game in memory. Shared-device play calls the same engine directly. A ready question has no active turn. Opening creates a fresh identifier and records the host's monotonic clock. The first eligible press with that identifier synchronously locks the question before any sound, DOM work or message send. Each opening has its own identifier, including restarts of the same question.
 
-The starter includes the canonical confirmation and toast APIs in the default source, while `components/` also carries the mobile bottom bar/page-tabs pattern, compact popover, preset/custom setting field, async source-state guard, and a fully serverless WebRTC QR-pairing component. Reversible operations should normally use Toast + Undo; irreversible/high-risk operations use `AppConfirm`. The WebRTC component is dependency-aware and uses the normal pinned embedded-asset pipeline rather than a runtime CDN. See `docs/COMPONENTS.md` and `docs/WEBRTC_QR_PAIRING.md`.
+| Current state | Host action | Next state |
+| --- | --- | --- |
+| ready | Open with an eligible player online | open |
+| open | First eligible buzz | locked |
+| locked | Correct, add one point | correct |
+| locked | Incorrect, exclude this player | miss |
+| correct or miss | Undo this ruling | locked |
+| miss | Reopen for eligible players | open |
+| open or locked | Restart the question | ready |
+| open, locked, miss or correct | Next question, clear exclusions | ready |
+
+Player names are inserted as text. Each transmitted snapshot contains only known fields. Names and game data are never written to persistent storage. Language and sound use optional local storage. A failed storage access leaves in-memory controls working.
+
+## WebRTC and reusable components
+
+The shell uses the template dialogs and toast. The builder embeds the [pairing component](WEBRTC_QR_PAIRING.md) once, and the app mounts one controller per pending or connected seat. The QR exchange uses pinned qrcode-generator and jsQR assets. A system camera can open the hosted URL with `#join`. Only the in-app scanner reads the cycling connection codes. No connection description is placed in a URL.
+
+The controller waits for the connected transport and its designated ordered, reliable `quiz-buzzer-v1` channel. A host requests identification and a player sends `hello`. The first accepted nickname assigns the channel a seat. Additional greetings only synchronize state. After the first validated state, the player sees the live buzzer. Removing the pairing panel leaves its channel available to the game. Existing connections survive pairing or canceling a new player.
+
+A `buzz` contains the current turn. The host derives the seat from the channel and sends individual snapshots with the recipient's seat number. A `sync` request resends state. Temporary disconnection marks a seat offline. A recovered connection synchronizes again. A new pairing for an offline seat keeps its name and score. On teardown the app attempts a `bye`, destroys controllers and stops cameras and timers.
 
 ## Build pipeline
 
@@ -42,7 +65,7 @@ The starter includes the canonical confirmation and toast APIs in the default so
 8. Calculate SHA-256 hashes for every original embedded asset.
 9. Optionally gzip each declared asset (`gzip` / `auto`), then Base64-encode the stored bytes exactly once.
 10. Embed the asset bundle JSON directly, avoiding a second Base64 wrapper around the whole bundle.
-11. Replace the three source placeholders exactly once.
+11. Embed the application sources, icon and data at the declared placeholders. Check replacement counts.
 12. Write and verify `dist/index.html`, then copy it byte-for-byte to the repository root using `repository.name` with a leading `htmlapps-` removed.
 13. Gzip that HTML, embed it into a small ASCII-only native `DecompressionStream` loader, inherit the readable HTML favicon, and write `dist/index.self-extract.html`.
 14. Verify that the loader stays ASCII-only and embedded-only, the favicon matches the readable HTML, and the gzip payload restores byte-for-byte.
@@ -63,8 +86,13 @@ The update checker is a repository-maintenance network operation. It does not ru
 
 ## Build placeholders
 
-The source template contains exactly one of each data placeholder:
+Each of these placeholders occurs once in the source template.
 
+- `__WEBRTC_PAIRING__`
+- `__QUIZ_ARTWORK__`
+- `__QUIZ_STYLES__`
+- `__QUIZ_ENGINE__`
+- `__QUIZ_APP__`
 - `__APP_CONFIG_JSON__`
 - `__BUILD_MANIFEST_JSON__`
 - `__EMBEDDED_ASSET_BUNDLE_JSON__`
@@ -104,16 +132,6 @@ The default Content Security Policy blocks ordinary fetch/XHR/WebSocket-style ru
 
 Static scanning is a guardrail, not a proof. Browser developer tools should still be used to verify that the generated app makes no unexpected request.
 
-## Large applications
+## Verification
 
-Keep source in one HTML while it remains understandable. When an app grows substantially, development files may be split under `src/` and assembled by the build script. Preserve these properties:
-
-- Two generated one-file release variants.
-- Pinned and auditable dependencies.
-- No runtime external resource.
-- Clear state ownership.
-- A build that fails on missing input.
-
-## Release and component verification
-
-File picker/export, progress, action toolbar, media preview, range, segmented, empty state, fullscreen and image comparison snippets extend the same source-copy architecture. They are not new runtime dependencies. See the component API references and release guide. Cross-browser CI covers common contracts and representative starter flows; native OS integrations and real WebRTC pairing need device validation.
+See [Contributing](../CONTRIBUTING.md) for the unit, browser and QR checks. Release files are built independently and include UTC timestamps. Compare downloaded files against the checksum file from their own release. Real phone tests are listed in [the device checklist](../VERIFY_OFFLINE.md).

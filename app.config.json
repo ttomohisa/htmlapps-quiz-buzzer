@@ -1,15 +1,15 @@
 {
   "$schema": "./schemas/app-config.schema.json",
-  "name": "Single HTML App Starter",
-  "nameJa": "単一HTMLアプリ スターター",
-  "slug": "single-html-app-starter",
-  "version": "1.4.0",
-  "description": "Count characters, words, and lines as you type.",
-  "descriptionJa": "文字数・単語数・行数を確認できます。",
+  "name": "Quiz Buzzer",
+  "nameJa": "早押しボタン",
+  "slug": "quiz-buzzer",
+  "version": "1.0.0",
+  "description": "Connect phones on the same Wi-Fi to see who buzzes in first.",
+  "descriptionJa": "同じWi-Fiのスマホをつないで、誰が一番早く押したかを判定します。",
   "defaultLanguage": "auto",
   "repository": {
-    "owner": "OWNER",
-    "name": "single-html-app-template"
+    "owner": "ttomohisa",
+    "name": "htmlapps-quiz-buzzer"
   },
   "build": {
     "output": "dist/index.html",
@@ -19,8 +19,8 @@
       "output": "dist/index.self-extract.html"
     },
     "sizeBudget": {
-      "readableWarningMb": 25,
-      "selfExtractWarningMb": 12
+      "readableWarningMb": 1,
+      "selfExtractWarningMb": 0.5
     }
   }
 }

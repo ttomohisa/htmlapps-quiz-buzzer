@@ -1,58 +1,21 @@
-# Security Policy
+# Security and privacy
 
-## Supported version
+## Reporting a problem
 
-Security fixes target the latest version on the default branch.
+Use the private vulnerability reporting option on the repository’s Security tab if it is available. Otherwise contact the maintainer privately. Report the app version from Help, browser, operating system and minimal steps. Omit live pairing codes, QR images, IP addresses, participant names and session data.
 
-## Reporting a vulnerability
+## Boundaries
 
-Do not publish sensitive vulnerability details in a public issue. Use the repository owner's private security reporting channel when available.
+Quiz Buzzer is a static HTML application. The hosted page is delivered by GitHub Pages. Directly opening the downloaded file avoids that initial page request. The page has no analytics, remote dependencies or backend. The CSP blocks ordinary fetch, XHR, WebSocket and other application requests with `connect-src 'none'`. This does not disable browser WebRTC.
 
-Include:
+- A host and player intentionally exchange descriptions containing local connectivity details and temporary connection parameters. Use a private channel or show them in person. Only the separate app-opening QR is suitable for a public screen.
+- The app uses a separate WebRTC connection with `iceServers: []` for each player. Camera frames stay on the device. No camera or microphone tracks are added to a connection.
+- Once paired, players see nicknames, scores, connection status, current question number and results. The host’s browser is the authority. The first valid buzz for the active opening wins. Each channel controls one seat. A player cannot submit a score, trusted timestamp or a seat selection.
+- Entered names are displayed as text. Game messages and signaling input have size limits. A reply must correspond to the current invitation. There is no independent identity verification. Hosts should confirm who is pairing before handing over a disconnected player’s seat.
+- The game is for trusted participants. Browser scheduling, hardware and network latency affect the result. It is unsuitable for high-stakes competitions.
+- Only language and sound preferences are written to browser storage. Scores and connection state live in memory. Manually copying a pairing code may leave a copy in your clipboard or messaging history.
+- Reloading or closing the host page clears the game. Keep the page in the foreground. Disconnect on shared devices when finished.
 
-- Affected commit or version.
-- Reproduction steps.
-- Expected and actual behavior.
-- Security impact.
-- A minimal test file when file parsing is involved.
+## Distribution
 
-## Trust model
-
-The default template is a static browser application with no backend. Its primary protections are:
-
-- No ordinary runtime CDN/API connection (`connect-src 'none'`). Optional peer-to-peer WebRTC must be explicit in the product specification and must not introduce hidden signaling/STUN/TURN services.
-- Explicitly pinned and embedded third-party files.
-- Committed `dependencies.lock.json` tarball SHA-256 values verified before embedding.
-- SHA-256 records in the generated dependency manifest.
-- No analytics, telemetry, remote fonts, or silent update checks.
-- User-initiated downloads rather than automatic uploads.
-
-A generated HTML file is executable code. Distribute it through a trusted channel and verify hashes for high-trust workflows.
-
-If an app uses `components/webrtc-qr-pairing.html`, treat the paired browser as an explicit data recipient. “No server upload” does not mean “data never leaves this device.” Keep the manual signaling and `iceServers: []` boundary visible in the UI/help text, and do not silently add STUN/TURN later.
-
-## Input files
-
-Applications created from this template may parse untrusted local files. Implementations should:
-
-- Validate type, size, and structure before expensive processing.
-- Avoid unbounded allocation or recursion.
-- Handle malformed data without exposing stack traces to users.
-- Release Blob URLs, workers, canvas resources, and large buffers.
-- Make destructive transformations reversible where practical.
-- Never upload a selected file unless the product explicitly requires it and the user is clearly informed.
-
-## Dependency review
-
-Before adding or upgrading a package:
-
-- Confirm the package identity and exact version.
-- Review the scheduled dependency Issue; never treat an available update as an automatic approval to upgrade.
-- Review its license and required notices.
-- Inspect the browser bundle and package scripts.
-- Confirm every runtime support asset is embedded.
-- Refresh the selected lock entry with the dependency scripts; never hand-edit a lock hash to bypass a mismatch.
-- Rebuild with a clean cache.
-- Test with the network disabled.
-
-Optional OS sharing is an explicit user-initiated export. Do not automatically send files, interpret `accept` as file validation, or allow remote image URLs in the local comparison component. Release publishing is main-only after read-only validation; unexpected draft assets, mismatched notes, incorrect hashes and mismatched tags must fail closed.
+Use [official releases](https://github.com/ttomohisa/htmlapps-quiz-buzzer/releases) and compare saved files with the release’s `SHA256SUMS`. A fresh build includes a different build time. Dependency archives are pinned and checked against [the lock](dependencies.lock.json) before extraction. Review dependency updates, their licenses and release scripts before publishing.

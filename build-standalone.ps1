@@ -93,8 +93,8 @@ function Get-NpmPackage([string]$PackageName, [string]$Version) {
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $extractRoot
     New-Item -ItemType Directory -Force -Path $extractRoot | Out-Null
     Write-Step "Extracting $PackageName@$Version"
-    & tar.exe -xzf $archivePath -C $extractRoot
-    if ($LASTEXITCODE -ne 0) { throw "tar.exe failed while extracting $archivePath" }
+    & $TarCommand -xzf $archivePath -C $extractRoot
+    if ($LASTEXITCODE -ne 0) { throw "$TarCommand failed while extracting $archivePath" }
   }
 
   $packageJsonPath = Join-Path $packageDir "package.json"
@@ -180,8 +180,9 @@ function Get-RelativeAssetPath([string]$PackageRoot, [string]$ConfiguredPath) {
   return $assetFull
 }
 
-if (-not (Get-Command tar.exe -ErrorAction SilentlyContinue)) {
-  throw "tar.exe was not found. Use a current Windows 10/11 environment, or install bsdtar and expose it as tar.exe."
+$TarCommand = if (Get-Command tar.exe -ErrorAction SilentlyContinue) { "tar.exe" } else { "tar" }
+if (-not (Get-Command $TarCommand -ErrorAction SilentlyContinue)) {
+  throw "Install tar to extract the pinned npm packages."
 }
 
 if (-not (Test-Path -LiteralPath $AppIconPath -PathType Leaf)) {
@@ -377,12 +378,22 @@ Write-Step "Generating standalone HTML"
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
 $assetBundleJson = ConvertTo-SafeJson $assetBundle 50
 $replacements = [ordered]@{
+  "__WEBRTC_PAIRING__" = [System.IO.File]::ReadAllText((Join-Path $Root "components/webrtc-qr-pairing.html"), [System.Text.Encoding]::UTF8)
+  "__QUIZ_ARTWORK__" = [System.IO.File]::ReadAllText((Join-Path $Root "src/illustrations.svg"), [System.Text.Encoding]::UTF8)
+  "__QUIZ_STYLES__" = [System.IO.File]::ReadAllText((Join-Path $Root "src/quiz.css"), [System.Text.Encoding]::UTF8)
+  "__QUIZ_ENGINE__" = [System.IO.File]::ReadAllText((Join-Path $Root "src/quiz.js"), [System.Text.Encoding]::UTF8)
+  "__QUIZ_APP__" = [System.IO.File]::ReadAllText((Join-Path $Root "src/app.js"), [System.Text.Encoding]::UTF8)
   "__APP_CONFIG_JSON__" = ConvertTo-SafeJson $appConfig 20
   "__BUILD_MANIFEST_JSON__" = ConvertTo-SafeJson $manifest 40
   "__EMBEDDED_ASSET_BUNDLE_JSON__" = $assetBundleJson
   "__APP_ICON_DATA_URI__" = $appIconDataUri
 }
 $replacementExpectedCounts = @{
+  "__WEBRTC_PAIRING__" = 1
+  "__QUIZ_ARTWORK__" = 1
+  "__QUIZ_STYLES__" = 1
+  "__QUIZ_ENGINE__" = 1
+  "__QUIZ_APP__" = 1
   "__APP_CONFIG_JSON__" = 1
   "__BUILD_MANIFEST_JSON__" = 1
   "__EMBEDDED_ASSET_BUNDLE_JSON__" = 1

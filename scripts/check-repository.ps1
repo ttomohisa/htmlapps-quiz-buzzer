@@ -40,6 +40,16 @@ $required = @(
   "docs\WEBRTC_QR_PAIRING.ja.md",
   "examples\dependencies.webrtc-qr.json",
   "src\index.template.html",
+  "src\illustrations.svg",
+  "src\quiz.css",
+  "src\quiz.js",
+  "src\app.js",
+  "tests\quiz-engine.cjs",
+  "tests\quiz-browser.cjs",
+  "tests\quiz-camera.cjs",
+  "tests\quiz-peers.cjs",
+  "tests\starter-layout.browser.cjs",
+  "tests\starter-behavior.browser.cjs",
   "build-standalone.ps1",
   "scripts\build-self-extract.ps1",
   "scripts\check-powershell-syntax.ps1",
@@ -240,9 +250,12 @@ if ([string]::IsNullOrWhiteSpace([string]$app.name)) { throw "app.config.json: n
 if ([string]::IsNullOrWhiteSpace([string]$app.slug)) { throw "app.config.json: slug is required" }
 if ([string]::IsNullOrWhiteSpace([string]$app.version)) { throw "app.config.json: version is required" }
 
-# The starter exports text. A replacement app need not export any files.
-if ($app.slug -eq "single-html-app-starter" -and -not $sourceText.Contains('id="outputFilename"')) {
-  throw "The starter must provide an editable output filename."
+# Both single-file variants must include all quiz screens and the pairing API.
+foreach ($token in @('id="hostView"', 'id="playerView"', 'id="localPads"', 'id="buzzer"', '__QUIZ_ENGINE__', '__QUIZ_APP__', '__QUIZ_ARTWORK__', '__QUIZ_STYLES__', '__WEBRTC_PAIRING__')) {
+  if (-not $sourceText.Contains($token)) { throw "Missing Quiz Buzzer source marker: $token" }
+}
+foreach ($dependencyId in @('jsqr','qrcode-generator')) {
+  if ($configIds -notcontains $dependencyId) { throw "Missing pairing dependency: $dependencyId" }
 }
 
 $buildArguments = @{}

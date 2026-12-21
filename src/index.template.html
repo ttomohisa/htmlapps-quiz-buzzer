@@ -4,26 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f5f5f2">
+  <meta name="theme-color" content="#f6f8f6">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>HTML App</title>
+  <title>早押しボタン / Quiz Buzzer</title>
   <link rel="icon" href="__APP_ICON_DATA_URI__">
+  __WEBRTC_PAIRING__
   <style>
     :root {
       color-scheme: light;
-      --bg: #f5f5f2;
+      --bg: #f6f8f6;
       --surface: #ffffff;
-      --surface-muted: #f0f0ed;
-      --surface-hover: #e9e9e5;
-      --text: #20211f;
-      --muted: #666963;
-      --line: #dadbd6;
-      --line-strong: #bfc1ba;
-      --accent: #16624f;
+      --surface-muted: #eff4f1;
+      --surface-hover: #e9f0ed;
+      --text: #1c2d2a;
+      --muted: #566863;
+      --line: #dbe3df;
+      --line-strong: #abbfb7;
+      --accent: #11614f;
       --accent-hover: #0e503f;
-      --accent-soft: #e1f0ea;
+      --accent-soft: #e3f3ed;
       --danger: #b3261e;
-      --focus: #4d8bc7;
+      --focus: #1768a0;
       --shadow-sm: 0 1px 2px rgba(25, 28, 24, .08), 0 1px 6px rgba(25, 28, 24, .04);
       --shadow-md: 0 12px 34px rgba(25, 28, 24, .10);
       --radius: 12px;
@@ -51,6 +52,7 @@
       outline: 3px solid var(--focus);
       outline-offset: 2px;
     }
+    [hidden] { display: none !important; }
     .app-header {
       position: sticky;
       z-index: 30;
@@ -61,7 +63,7 @@
       backdrop-filter: blur(16px) saturate(1.2);
     }
     .header-inner {
-      width: min(1180px, 100%);
+      width: min(1096px, 100%);
       min-height: var(--header-height);
       margin: 0 auto;
       padding: 10px clamp(14px, 2.8vw, 30px);
@@ -145,7 +147,7 @@
     .header-icon-button svg { width: 20px; height: 20px; }
     .main {
       flex: 1 0 auto;
-      width: min(1180px, 100%);
+      width: min(1096px, 100%);
       margin: 0 auto;
       padding: 22px clamp(14px, 2.8vw, 30px) 32px;
     }
@@ -172,34 +174,6 @@
       white-space: nowrap;
     }
     .local-badge svg { width: 15px; height: 15px; display: block; }
-    .workspace {
-      padding: 20px;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: var(--surface);
-      box-shadow: var(--shadow-sm);
-    }
-    .workspace-head { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 12px; }
-    .workspace h2 { margin: 0; font-size: 17px; }
-    .stats { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 6px 16px; min-width: 0; padding: 3px 0; }
-    .stat { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; max-width: 100%; }
-    .stat-value { font-size: 16px; font-weight: 650; line-height: 1.4; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-    .stat-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
-    textarea {
-      display: block;
-      width: 100%;
-      min-height: 260px;
-      resize: vertical;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-      background: #fbfbf9;
-      color: var(--text);
-      line-height: 1.7;
-    }
-    textarea:hover { border-color: var(--line-strong); }
-    .toolbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 14px; }
-    .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 14px; font-size: 13px; font-weight: 650; line-height: 1.4; }
     .button svg { display: block; flex: 0 0 18px; width: 18px; height: 18px; }
     .button span { min-width: 0; overflow-wrap: anywhere; }
@@ -209,20 +183,9 @@
     .button.quiet { color: var(--muted); border-color: transparent; background: transparent; }
     .button.quiet:hover { color: var(--text); background: var(--surface-hover); }
     .button.quiet.danger { color: var(--danger); }
-    .toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-width: 0; }
-    .utility-actions { padding-left: 12px; border-left: 1px solid var(--line); }
     .button.primary { border-color: var(--accent); color: white; background: var(--accent); }
     .button.primary:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
     .button.danger { color: var(--danger); }
-    .save-status { align-self: center; color: var(--muted); font-size: 12px; }
-    .save-status.is-warning { color: var(--danger); }
-    .export-row { display: flex; align-items: end; gap: 10px; margin-top: 12px; }
-    .export-field { display: grid; gap: 5px; min-width: min(100%, 320px); }
-    .export-label { color: var(--muted); font-size: 11px; font-weight: 700; }
-    .filename-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-    .filename-control:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent); }
-    .filename-input { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 0; outline: 0; background: transparent; color: var(--text); }
-    .filename-extension { padding: 0 10px; color: var(--muted); font-size: 12px; user-select: none; }
     .help-build-info summary, .dialog-close { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .help-build-info { margin-top: 22px; border-block: 1px solid var(--line); }
     .help-build-info > summary {
@@ -250,7 +213,7 @@
     #builtAt { font-size: 12px; }
     .license-details > summary { min-height: 44px; padding: 12px 2px; color: var(--accent); cursor: pointer; font-size: 12px; font-weight: 600; }
     .license-text { margin: 0 0 14px; padding: 0 2px; color: var(--muted); font-family: inherit; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
-    footer { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 32px; color: var(--muted); font-size: 12px; }
+    footer { width: min(1096px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 32px; color: var(--muted); font-size: 12px; }
     .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 12px; }
     .footer-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
     .footer-link:not([hidden]) { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
@@ -394,8 +357,6 @@
     @media (max-width: 820px) {
       .page-intro { align-items: stretch; flex-direction: column; gap: 0; }
       .local-badge, body > footer { display: none; }
-      .workspace-head { align-items: stretch; flex-direction: column; gap: 6px; }
-      .stats { justify-content: flex-start; }
     }
     @media (max-height: 460px) {
       .app-header { position: static; }
@@ -414,23 +375,10 @@
       .brand-name { font-size: 15px; }
       .header-inner { gap: 8px; }
       .brand { gap: 8px; }
-      textarea, .filename-input { font-size: 16px; }
+      textarea, input { font-size: 16px; }
       .main { padding-top: 18px; }
       .page-intro { padding-bottom: 14px; }
-      .workspace { padding: 14px; border-radius: 14px; }
-      .stats { width: 100%; gap: 6px 14px; justify-content: flex-start; padding: 0; }
-      .toolbar, .button-row { width: 100%; }
-      .button-row .button { flex: 1 1 auto; }
-      .toolbar-actions { width: 100%; gap: 6px; }
-      .toolbar-actions .button-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .toolbar-actions .button { width: 100%; min-width: 0; padding-inline: 8px; gap: 6px; }
-      .utility-actions { border-left: 0; padding-left: 0; }
-      .save-status { margin-left: auto; }
-      .export-row, .export-field { width: 100%; }
-      .export-row { flex-direction: column; align-items: stretch; }
-      .export-field { min-width: 0; }
       .app-toast { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: none; }
-      textarea { min-height: clamp(156px, 28dvh, 235px); padding: 12px; }
       #helpDialog {
         width: calc(100% - 20px);
         max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -455,6 +403,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
+    __QUIZ_STYLES__
   </style>
 </head>
 <body>
@@ -480,46 +429,183 @@
       <p id="description"></p>
       <div class="local-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
-        <span data-i18n="localBadge">完全ローカル処理</span>
+        <span data-i18n="localBadge">端末同士で直接通信</span>
       </div>
     </div>
 
-    <!-- APP:BEGIN Replace this demo workspace with the real application. -->
-    <section class="shell workspace" data-starter-workspace aria-labelledby="workspaceTitle">
-      <div class="workspace-head">
-        <h2 id="workspaceTitle" data-i18n="workspaceTitle">テキスト</h2>
-        <div class="stats" aria-live="polite">
-          <div class="stat"><span class="stat-value" id="characterCount">0</span><span class="stat-label" data-i18n="characters">Characters</span></div>
-          <div class="stat"><span class="stat-value" id="wordCount">0</span><span class="stat-label" data-i18n="words">Words</span></div>
-          <div class="stat"><span class="stat-value" id="lineCount">0</span><span class="stat-label" data-i18n="lines">Lines</span></div>
-        </div>
-      </div>
-      <label class="sr-only" for="editor" data-i18n="editorLabel">Text editor</label>
-      <textarea id="editor" spellcheck="true"></textarea>
-      <div class="export-row">
-        <label class="export-field" for="outputFilename">
-          <span class="export-label" data-i18n="outputFilename">出力ファイル名</span>
-          <span class="filename-control">
-            <input class="filename-input" id="outputFilename" type="text" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="outputFilenameHint">
-            <span class="filename-extension" aria-hidden="true">.txt</span>
+    <!-- APP:BEGIN -->
+    __QUIZ_ARTWORK__
+    <section id="homeView" class="view" data-i18n-aria-label="chooseRole">
+      <div class="role-grid">
+        <button class="role-card host-card" id="hostStart" type="button" aria-labelledby="hostAction" aria-describedby="hostDesc">
+          <span class="role-art"><svg viewBox="0 0 320 220" aria-hidden="true"><use href="#art-host"/></svg></span>
+          <span class="role-copy">
+            <strong data-i18n="host">司会者</strong>
+            <span id="hostDesc" data-i18n="hostDesc"></span>
           </span>
-          <span class="sr-only" id="outputFilenameHint" data-i18n="outputFilenameHint">拡張子は自動で .txt が付きます</span>
-        </label>
+          <span class="role-cta"><span data-i18n="hostAction" id="hostAction"></span><svg class="glyph"><use href="#i-arrow"/></svg></span>
+        </button>
+        <button class="role-card player-card" id="joinStart" type="button" aria-haspopup="dialog" aria-labelledby="joinAction" aria-describedby="joinDesc">
+          <span class="role-art"><svg viewBox="0 0 320 220" aria-hidden="true"><use href="#art-button"/></svg></span>
+          <span class="role-copy">
+            <strong data-i18n="player">参加者</strong>
+            <span id="joinDesc" data-i18n="joinDesc"></span>
+          </span>
+          <span class="role-cta"><span data-i18n="joinAction" id="joinAction"></span><svg class="glyph"><use href="#i-arrow"/></svg></span>
+        </button>
       </div>
-      <div class="toolbar">
-        <div class="toolbar-actions">
-          <div class="button-row output-actions">
-            <button class="button primary" id="copyButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span data-i18n="copy">コピー</span></button>
-            <button class="button secondary" id="downloadButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span data-i18n="download">テキスト保存</span></button>
-          </div>
-          <div class="button-row utility-actions">
-            <button class="button quiet" id="sampleButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg><span data-i18n="sample">例文に戻す</span></button>
-            <button class="button quiet danger" id="clearButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg><span data-i18n="clear">消去</span></button>
-          </div>
+      <button type="button" class="local-card" id="localStart" aria-haspopup="dialog" aria-labelledby="localAction" aria-describedby="localDesc">
+        <svg class="key-art" viewBox="0 0 100 68" aria-hidden="true"><use href="#art-local"/></svg>
+        <span class="local-copy"><strong id="localAction" data-i18n="localAction"></strong><span id="localDesc" data-i18n="localDesc"></span></span>
+        <svg class="glyph"><use href="#i-next"/></svg>
+      </button>
+    </section>
+
+    <section id="pairView" class="view" hidden>
+      <div class="view-bar">
+        <button id="cancelPair" class="button quiet" type="button"><svg class="glyph"><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+        <strong class="view-label" id="pairTitle" tabindex="-1"></strong>
+        <button class="button secondary" id="joinLink" type="button" hidden><svg class="glyph"><use href="#i-qr"/></svg><span data-i18n="linkTitle"></span></button>
+      </div>
+      <div id="pairSlot"></div>
+      <div class="pair-note"><svg class="glyph"><use href="#i-wifi"/></svg><span data-i18n="pairNote"></span></div>
+    </section>
+
+    <section id="hostView" class="view" hidden>
+      <nav class="view-bar" data-i18n-aria-label="gameActions">
+        <button class="button quiet" id="endGame" type="button"><svg class="glyph"><use href="#i-back"/></svg><span data-i18n="end"></span></button>
+        <strong class="view-label" id="modeName"></strong>
+        <div class="tools">
+          <button type="button" class="tool" id="sound"><svg class="glyph"><use href="#i-sound"/></svg><span class="tool-label"></span></button>
+          <button type="button" class="tool" id="full"><svg class="glyph"><use href="#i-expand"/></svg><span class="tool-label"></span></button>
         </div>
-        <span class="save-status" id="saveStatus" role="status" aria-live="polite">未保存</span>
+      </nav>
+      <div class="game-layout">
+        <section class="stage">
+          <div class="stage-top"><strong class="question" id="round"></strong><span class="phase-tag" id="phase"></span></div>
+          <div class="display" role="status" aria-live="polite" aria-atomic="true">
+            <svg class="stage-art" id="stageArt" viewBox="0 0 320 220" aria-hidden="true"><use href="#art-button"/></svg>
+            <svg class="crown" id="winnerArt" viewBox="0 0 90 64" aria-hidden="true" hidden><use href="#art-crown"/></svg>
+            <div class="result-disc" id="rulingArt" hidden><svg class="glyph"><use href="#i-check"/></svg></div>
+            <h2 id="result" class="display-result" dir="auto" tabindex="-1"></h2>
+            <p class="result-sub"><svg class="glyph" id="timeIcon" hidden><use href="#i-time"/></svg><span id="resultSub"></span></p>
+          </div>
+          <div class="round-actions">
+            <div class="primary-actions">
+              <button type="button" class="button primary" id="openRound"><svg class="glyph"><use href="#i-start"/></svg><span></span></button>
+              <button type="button" class="button good" id="judgeCorrect" hidden><svg class="glyph"><use href="#i-circle"/></svg><span data-i18n="correctAction"></span></button>
+              <button type="button" class="button bad" id="judgeWrong" hidden><svg class="glyph"><use href="#i-close"/></svg><span data-i18n="wrongAction"></span></button>
+              <button type="button" class="button primary" id="nextRound" hidden><span data-i18n="nextQuestion"></span><svg class="glyph"><use href="#i-arrow"/></svg></button>
+            </div>
+            <div class="secondary-actions">
+              <button type="button" class="button quiet" id="undoJudge" hidden><svg class="glyph"><use href="#i-reset"/></svg><span data-i18n="undoJudge"></span></button>
+              <button type="button" class="button quiet" id="retryRound" hidden><svg class="glyph"><use href="#i-reset"/></svg><span data-i18n="restart"></span></button>
+              <button type="button" class="button quiet" id="skipRound" hidden><span data-i18n="nextQuestion"></span><svg class="glyph"><use href="#i-next"/></svg></button>
+            </div>
+          </div>
+        </section>
+        <aside class="roster" id="roster">
+          <div class="roster-head">
+            <h2><svg class="glyph"><use href="#i-users"/></svg><span data-i18n="players"></span></h2>
+            <span id="connectedCount"></span>
+          </div>
+          <div class="roster-empty" id="rosterEmpty"><svg class="glyph"><use href="#i-qr"/></svg><p data-i18n="emptyPlayers"></p></div>
+          <ol class="players" id="hostPlayers"></ol>
+          <button id="addPlayer" type="button" class="button secondary"><svg class="glyph"><use href="#i-add"/></svg><span data-i18n="addPlayer"></span></button>
+          <p class="roster-note" id="addNote"></p>
+        </aside>
+        <div id="localPads" class="pads" hidden></div>
+      </div>
+      <div class="board-foot">
+        <p id="timingNote"></p>
+        <button id="clearScores" class="button quiet" type="button"><svg class="glyph"><use href="#i-reset"/></svg><span data-i18n="resetScores"></span></button>
       </div>
     </section>
+
+    <section id="playerView" class="view" hidden>
+      <div class="view-bar">
+        <button id="leave" class="button quiet" type="button"><svg class="glyph"><use href="#i-back"/></svg><span data-i18n="leave"></span></button>
+        <span class="link-state" id="connectionState"></span>
+      </div>
+      <div class="player-arena">
+        <div class="player-meta"><span class="seat" id="mySeat"></span><strong id="myName" dir="auto"></strong><span class="points" id="myPoints"></span></div>
+        <div class="player-display" role="status" aria-live="polite" aria-atomic="true">
+          <div id="playerRound" class="question"></div>
+          <h2 id="playerResult" tabindex="-1" dir="auto"></h2>
+          <p id="playerDetail"></p>
+        </div>
+        <button id="buzzer" type="button" aria-keyshortcuts="Space" class="buzzer" disabled>
+          <span class="dome">
+            <svg class="glyph" aria-hidden="true"><use href="#i-bolt"/></svg>
+            <strong id="buzzLabel"></strong>
+          </span>
+        </button>
+        <button class="button primary" type="button" id="rejoin" hidden><svg class="glyph"><use href="#i-reset"/></svg><span data-i18n="rejoin"></span></button>
+      </div>
+      <details class="player-scores">
+        <summary><svg class="glyph"><use href="#i-users"/></svg><span data-i18n="standings"></span></summary>
+        <ol class="players" id="playerList"></ol>
+      </details>
+    </section>
+
+    <dialog id="nameDialog" class="setup" aria-labelledby="nameTitle">
+      <div class="dialog-header">
+        <h2 id="nameTitle" data-i18n="nameTitle"></h2>
+        <button type="button" data-close class="dialog-close" data-i18n-aria-label="close"><svg class="glyph"><use href="#i-close"/></svg></button>
+      </div>
+      <form class="dialog-body" id="nameForm" autocomplete="off">
+        <label class="form-label" for="nickname" data-i18n="nameLabel"></label>
+        <input id="nickname" class="text-input" maxlength="16" required autofocus autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="nameHint">
+        <p class="input-error" id="nameError" data-i18n="nameError" hidden></p>
+        <p id="nameHint" class="form-note" data-i18n="nameHint"></p>
+        <button class="button primary wide" id="scanJoin" type="submit"><svg class="glyph"><use href="#i-camera"/></svg><span data-i18n="scanJoin"></span></button>
+        <button class="button quiet wide" id="manualJoin" type="submit" value="manual" data-i18n="manualJoin"></button>
+      </form>
+    </dialog>
+
+    <dialog id="localDialog" class="setup" aria-labelledby="localTitle">
+      <div class="dialog-header">
+        <h2 id="localTitle" data-i18n="localAction"></h2>
+        <button type="button" data-close class="dialog-close" data-i18n-aria-label="close"><svg class="glyph"><use href="#i-close"/></svg></button>
+      </div>
+      <form class="dialog-body" id="localForm" autocomplete="off">
+        <fieldset>
+          <legend class="form-label" data-i18n="playerCount"></legend>
+          <div class="choices">
+            <label><input type="radio" name="count" value="2" checked><span data-i18n="two"></span></label>
+            <label><input type="radio" name="count" value="3"><span data-i18n="three"></span></label>
+            <label><input type="radio" name="count" value="4"><span data-i18n="four"></span></label>
+          </div>
+        </fieldset>
+        <div class="local-inputs" id="localInputs"></div>
+        <p class="form-note" data-i18n="localHint"></p>
+        <button type="submit" class="button primary wide" id="beginLocal"><span data-i18n="localGo"></span><svg class="glyph"><use href="#i-arrow"/></svg></button>
+      </form>
+    </dialog>
+
+    <dialog id="seatDialog" class="setup" aria-labelledby="seatTitle">
+      <div class="dialog-header">
+        <h2 id="seatTitle" dir="auto"></h2>
+        <button type="button" data-close class="dialog-close" data-i18n-aria-label="close"><svg class="glyph"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <p id="seatNote"></p>
+        <button class="button primary wide" type="button" id="pairAgain"><svg class="glyph"><use href="#i-qr"/></svg><span data-i18n="repairSeat"></span></button>
+        <button class="button danger wide" type="button" id="removePlayer" data-i18n="removePlayer"></button>
+      </div>
+    </dialog>
+
+    <dialog id="linkDialog" class="setup" aria-labelledby="linkHeading">
+      <div class="dialog-header">
+        <h2 id="linkHeading" data-i18n="linkTitle"></h2>
+        <button type="button" data-close class="dialog-close" data-i18n-aria-label="close"><svg class="glyph"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <p data-i18n="linkHint"></p>
+        <div id="pageQr"></div>
+        <p id="pageAddress"></p>
+      </div>
+    </dialog>
     <!-- APP:END -->
   </main>
 
@@ -562,21 +648,26 @@
       </button>
     </div>
     <div class="dialog-body">
-      <!-- APP:HELP:BEGIN Update this section together with the real application. -->
-      <h3 data-i18n="helpBasicsTitle">基本操作</h3>
+      <!-- APP:HELP:BEGIN -->
+      <h3 data-i18n="helpBasicsTitle"></h3>
       <ol>
-        <li data-i18n="helpStep1">文章を入力するか、貼り付けます。</li>
-        <li data-i18n="helpStep2">「コピー」で全文をコピーします。ファイルに保存するには、名前を確認して「テキスト保存」を押します。</li>
-        <li data-i18n="helpStep3">「例文に戻す」や「消去」の直後は「元に戻す」で取り消せます。編集を始めるとボタンは消えます。</li>
+        <li data-i18n="helpStep1"></li>
+        <li data-i18n="helpStep2"></li>
+        <li data-i18n="helpStep3"></li>
       </ol>
-
-      <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
-      <p data-i18n="helpPrivacyBody">入力した文章はブラウザー内で処理・自動保存し、外部には送信しません。</p>
-
-      <h3 data-i18n="helpNotesTitle">注意事項</h3>
+      <p data-i18n="helpManual"></p>
+      <h3 data-i18n="helpPlay"></h3>
+      <p data-i18n="helpRules"></p>
+      <p data-i18n="helpJudge"></p>
+      <p data-i18n="helpLocal"></p>
+      <h3 data-i18n="helpPrivacyTitle"></h3>
+      <p data-i18n="helpPrivacyBody"></p>
+      <h3 data-i18n="helpNotesTitle"></h3>
       <ul>
-        <li data-i18n="helpNoteStorage">自動保存ができない場合やサイトデータを消したときに備え、大切な文章はファイルにも保存してください。</li>
-        <li data-i18n="helpNoteCounts">単語数は目安です。日本語など、単語の間に空白がない文章では実際の単語数と異なります。</li>
+        <li data-i18n="timing"></li>
+        <li data-i18n="helpNetwork"></li>
+        <li data-i18n="helpRecovery"></li>
+        <li data-i18n="helpStorage"></li>
       </ul>
       <!-- APP:HELP:END -->
       <details class="help-build-info">
@@ -711,43 +802,405 @@
       });
 
       const translations = {
-        ja: {
-          helpTitle: '使い方と注意事項', close: '閉じる',
-          helpBasicsTitle: '基本操作',
-          helpStep1: '文章を入力するか、貼り付けます。',
-          helpStep2: '「コピー」で全文をコピーします。ファイルに保存するには、名前を確認して「テキスト保存」を押します。',
-          helpStep3: '「例文に戻す」や「消去」の直後は「元に戻す」で取り消せます。編集を始めるとボタンは消えます。',
-          helpPrivacyTitle: 'プライバシー',
-          helpPrivacyBody: '入力した文章はブラウザー内で処理・自動保存し、外部には送信しません。',
-          helpNotesTitle: '注意事項',
-          helpNoteStorage: '自動保存ができない場合やサイトデータを消したときに備え、大切な文章はファイルにも保存してください。',
-          helpNoteCounts: '単語数は目安です。日本語など、単語の間に空白がない文章では実際の単語数と異なります。',
-          localBadge: '完全ローカル処理', workspaceTitle: 'テキスト',
-          characters: '文字', words: '単語', lines: '行', editorLabel: 'テキスト入力',
-          copy: 'コピー', download: 'テキスト保存', sample: '例文に戻す', clear: '消去', savedLocally: '端末内に保存済み', notSaved: '端末内に保存できません。必要な内容はファイルに保存してください。', notYetSaved: '未保存', downloadFailed: 'テキストを保存できませんでした', outputFilename: '出力ファイル名', outputFilenameHint: '拡張子は自動で .txt が付きます', undo: '元に戻す', undone: '元に戻しました',
-          confirmTitle: '確認', confirmAction: '実行する', cancel: 'キャンセル',
-          buildInfo: 'アプリ情報', appVersion: 'バージョン', appLicense: 'ライセンス', builtAt: '生成日時',
-          licenseTextTitle: 'ライセンス全文', thirdPartyTitle: '使用ライブラリ・ライセンス',
-          copied: 'コピーしました', copyFailed: 'コピーできませんでした', downloaded: 'ダウンロードを開始しました', cleared: '入力を消去しました', restored: '例文に戻しました'
+        "ja": {
+          "chooseRole": "遊び方を選ぶ",
+          "localBadge": "端末同士で直接通信",
+          "host": "司会者",
+          "player": "参加者",
+          "hostDesc": "早押しの受付と正誤判定、得点を管理します。",
+          "joinDesc": "スマホを自分の早押しボタンにします。",
+          "hostAction": "司会を始める",
+          "joinAction": "クイズに参加",
+          "localAction": "この端末だけで遊ぶ",
+          "localDesc": "2〜4人で画面をタップ、またはキーボードで早押し。",
+          "playerCount": "参加人数",
+          "two": "2人",
+          "three": "3人",
+          "four": "4人",
+          "defaultName": "プレイヤー{n}",
+          "localHint": "名前は省略できます。各自のボタンをタップするか、表示されたキーを押してください。",
+          "localGo": "対戦画面へ",
+          "nameTitle": "クイズに参加",
+          "nameLabel": "ニックネーム",
+          "nameHint": "司会者とほかの参加者に表示されます。16文字まで入力できます。",
+          "namePlaceholder": "例：こはる",
+          "nameError": "ニックネームを入力してください。",
+          "scanJoin": "司会者のQRを読み取る",
+          "manualJoin": "カメラを使わずコードで接続",
+          "end": "終了",
+          "leave": "退出",
+          "back": "戻る",
+          "gameActions": "ゲームの操作",
+          "localMode": "この端末で対戦",
+          "soundOn": "効果音オン",
+          "soundOff": "効果音オフ",
+          "soundUnavailable": "効果音を再生できません。音なしで続けます。",
+          "expand": "全画面",
+          "collapse": "全画面を終了",
+          "inviteTitle": "参加者を追加",
+          "joinTitle": "司会者と接続",
+          "pairSeat": "{name} を再接続",
+          "pairNote": "同じWi-Fiで接続します。QRやコードは信頼できる相手にだけ見せてください。",
+          "linkTitle": "アプリを開くQR",
+          "linkHint": "スマホの標準カメラで読み取ると参加画面が開きます。開いたら、この画面を閉じて接続QRを見せてください。",
+          "linkError": "QRを表示できません。下のアドレスを開いてください。",
+          "unsupported": "このブラウザではWebRTCを使えません。別のブラウザか「この端末だけで遊ぶ」をお試しください。",
+          "hostCoachOfferTitle": "1. 参加者にこのQRを見せます",
+          "hostCoachOfferBody": "参加者もこのアプリを開き、「クイズに参加」から読み取ります。QRが一周するまでカメラを向けてください。",
+          "hostCoachAnswerTitle": "2. 返答QRを読み取ります",
+          "hostCoachAnswerBody": "カメラが映ったら、参加者に「返答QRを表示」を押してもらいます。",
+          "hostCoachCheckingTitle": "接続を確認しています",
+          "hostCoachCheckingBody": "両方の画面を開いたままお待ちください。",
+          "hostCoachSlowTitle": "接続に時間がかかっています",
+          "hostCoachSlowBody": "同じWi-Fiか確認してください。つながらない場合は新しいQRで接続し直してください。",
+          "hostCoachFailedTitle": "接続できませんでした",
+          "hostCoachFailedBody": "接続QRを作り直して、もう一度お試しください。",
+          "scanAnswer": "2. 返答QRを読み取る",
+          "scanAnswerHint": "参加者が読み取りを終えたら、司会者のカメラを開きます。",
+          "scanReady": "参加者の返答QRを枠に入れてください",
+          "createOffer": "接続QRを作り直す",
+          "manualHost": "カメラを使わずコードで接続",
+          "hostCoachOfferTitleManual": "接続コードを交換します",
+          "hostCoachOfferBodyManual": "接続コードをコピーして、参加者1人に渡します。参加者の返答コードを下に貼り付けてください。",
+          "joinCoachScanTitleManual": "1. 接続コードを貼り付けます",
+          "joinCoachScanBodyManual": "司会者から受け取ったコードをすべて貼り付けて「接続情報を使う」を押してください。",
+          "joinCoachPrepareTitleManual": "2. 返答コードを作ります",
+          "joinCoachPrepareBodyManual": "司会者がコードを受け取れるようになったら、下のボタンを押してください。",
+          "joinCoachAnswerTitleManual": "3. 返答コードを司会者に渡します",
+          "joinCoachAnswerBodyManual": "コードをコピーして司会者に渡し、つながるまで画面を開いたままお待ちください。",
+          "createAnswerManual": "返答コードを作る",
+          "copyOffer": "接続コードをコピー",
+          "applyAnswer": "返答を適用",
+          "joinCoachScanTitle": "1. 司会者の接続QRを読み取ります",
+          "joinCoachScanBody": "QRが自動で切り替わります。すべて読み取るまでカメラを向けてください。",
+          "joinCoachPrepareTitle": "2. 司会者のカメラを準備します",
+          "joinCoachPrepareBody": "司会者が「返答QRを読み取る」を押し、カメラが映ったら次へ進みます。",
+          "joinCoachAnswerTitle": "3. 司会者に返答QRを見せます",
+          "joinCoachAnswerBody": "接続が完了するまで、この画面を司会者のカメラに向けてください。",
+          "joinCoachFailedTitle": "接続できませんでした",
+          "joinCoachFailedBody": "司会者に新しい接続QRを用意してもらい、もう一度お試しください。",
+          "prepareTitle": "接続情報を読み取りました",
+          "createAnswer": "返答QRを表示",
+          "scanOffer": "カメラを開く",
+          "manualOfferReceive": "接続コードを貼り付ける",
+          "useOffer": "接続情報を使う",
+          "sendReply": "返答コードをコピーする",
+          "invalidSignal": "コードを確認してください。今回の接続で表示された最新のコードを使います。",
+          "pairTimeout": "クイズの情報を取得できません。両方の端末で接続をやり直してください。",
+          "cameraUnsupported": "カメラを使えません。コードで接続してください。",
+          "cameraFailed": "カメラを開けません。権限を確認するか、コードで接続してください。",
+          "copyFailed": "コピーできません。選択されたコードを手動でコピーしてください。",
+          "players": "参加者",
+          "standings": "みんなの得点",
+          "addPlayer": "参加者を追加",
+          "emptyPlayers": "QRコードで参加者のスマホを1台ずつつなぎます。",
+          "count": "{n}人接続中",
+          "limit": "最大{n}人です。",
+          "addNote": "最大8人まで、1台ずつ接続できます。",
+          "waitToEdit": "参加者の追加や変更は、次の問題の受付前にできます。",
+          "playerJoined": "{name} が参加しました",
+          "manageSeat": "{name} の接続を管理",
+          "repairSeat": "得点を引き継いで再接続",
+          "removePlayer": "参加者を削除",
+          "removeTitle": "{name} を削除しますか？",
+          "removeBody": "この参加者の接続と得点が失われます。",
+          "seatOffline": "再接続すると、前の端末との接続を閉じ、この名前と得点を新しくつなぐ端末に引き継ぎます。",
+          "seatOnline": "この参加者は接続中です。",
+          "resetScores": "得点をリセット",
+          "resetTitle": "全員の得点をリセットしますか？",
+          "resetBody": "参加者を残したまま全員を0点に戻し、第1問から始めます。",
+          "resetAction": "リセット",
+          "exitTitle": "クイズを終了しますか？",
+          "exitBody": "参加者と得点が消え、接続もすべて終了します。",
+          "exitLocalBody": "参加者と得点が消えます。",
+          "leaveTitle": "クイズから退出しますか？",
+          "leaveBody": "再び参加するには、司会者との再接続が必要です。",
+          "leaveAction": "退出する",
+          "exitAction": "終了する",
+          "confirmTitle": "確認",
+          "confirmAction": "実行する",
+          "cancel": "キャンセル",
+          "question": "第{n}問",
+          "ready": "受付前",
+          "open": "受付中",
+          "locked": "解答権",
+          "correct": "正解！",
+          "miss": "不正解",
+          "noPlayers": "参加者を待っています",
+          "noPlayersHint": "参加者を追加して、早押しを始めましょう。",
+          "readyMain": "準備はいいですか？",
+          "readyHint": "問題を読み、好きなタイミングで受付を開始します。",
+          "openMain": "早押し受付中",
+          "openHint": "一番早く押した人が解答できます。",
+          "noOnline": "接続を待っています",
+          "noOnlineHint": "参加者の接続を確認してください。",
+          "start": "受付を開始",
+          "reopen": "残りの人で再開",
+          "correctAction": "正解 +1点",
+          "wrongAction": "不正解",
+          "undoJudge": "判定を取り消す",
+          "restart": "この問題をやり直す",
+          "nextQuestion": "次の問題へ",
+          "time": "{time} 秒",
+          "scored": "+1点 ・ 合計{n}点",
+          "othersLeft": "この問題はお休みです。残り{n}人で再開できます。",
+          "allOut": "解答できる人がいません。",
+          "timing": "司会端末に届いた順で判定します。通信遅延で順番が変わることがあります。",
+          "keyboardNote": "各ボタンをタップするか、表示されたキーを押してください。",
+          "points": "{n}点",
+          "online": "接続中",
+          "offline": "切断",
+          "unstable": "再接続中…",
+          "out": "お休み",
+          "yourTurn": "あなたが一番！",
+          "yourWin": "正解！ +1点",
+          "yourMiss": "残念、不正解",
+          "yourWait": "司会者の合図を待とう",
+          "openPlayer": "早押しスタート！",
+          "waitPlayer": "受付が始まるとボタンが赤くなります。",
+          "excluded": "この問題はお休みです",
+          "untilNext": "次の問題をお待ちください。",
+          "answering": "{name} が解答中",
+          "rightAnswer": "{name} が正解！",
+          "wrongAnswer": "{name} は不正解",
+          "awaitReopen": "受付の再開をお待ちください。",
+          "awaitJudge": "答えを声に出してください。",
+          "buzz": "押す！",
+          "standby": "待機中",
+          "sent": "送信中",
+          "first": "一番乗り",
+          "stop": "受付終了",
+          "pressHint": "ボタンをタップ、またはスペースキー",
+          "otherFirst": "今回はほかの人が先に押しました。",
+          "lost": "司会者との接続が切れました",
+          "lostHint": "司会者に再接続用のQRを表示してもらってください。",
+          "rejoin": "もう一度接続",
+          "waitingNetwork": "通信の復帰を待っています。",
+          "waitingAck": "司会者の確認を待っています…",
+          "noAck": "応答がありません。司会者の画面を確認してください。",
+          "helpTitle": "使い方と注意事項",
+          "close": "閉じる",
+          "buildInfo": "アプリ情報",
+          "appVersion": "バージョン",
+          "appLicense": "ライセンス",
+          "builtAt": "生成日時",
+          "licenseTextTitle": "ライセンス全文",
+          "thirdPartyTitle": "使用ライブラリ・ライセンス",
+          "helpBasicsTitle": "スマホをつなぐ",
+          "helpStep1": "全員で同じWi-Fiに接続し、このアプリを開きます。司会者は「司会を始める」を押します。Web版の「アプリを開くQR」は、参加者がスマホの標準カメラでこのアプリを開くときに使います。",
+          "helpStep2": "参加者は「クイズに参加」で名前を入力し、アプリのカメラで司会者の接続QRを読み取ります。複数のQRが順番に表示される間、カメラを動かさないでください。",
+          "helpStep3": "司会者は「返答QRを読み取る」を押します。カメラが映ったら、参加者は「返答QRを表示」を押して司会者に見せます。「参加者を追加」から1人ずつ、最大8人までつなげます。",
+          "helpManual": "カメラを使えない場合は、司会者の接続コードを参加者に渡し、参加者が「接続情報を使う」→「返答コードを作る」で作った最新の返答コードを司会者が貼り付けて「返答を適用」を押します。",
+          "helpPlay": "早押しと判定",
+          "helpRules": "司会者が「受付を開始」を押すと、参加者のボタンが赤くなります。タップかスペースキーで押してください。最初の1人の名前と、受付から信号が届くまでの時間が表示されます。解答は口頭で伝えます。",
+          "helpJudge": "正解で1点。不正解ならその問題だけお休みです。残りの人で再開できます。受付の再開や次の問題に進む前なら、判定を取り消せます。「次の問題へ」で全員のボタンが待機状態に戻ります。",
+          "helpLocal": "「この端末だけで遊ぶ」では2〜4人で1画面を共有します。受付中に自分のボタンをタップするか、対応する英字キーを押します。",
+          "helpPrivacyTitle": "通信とプライバシー",
+          "helpPrivacyBody": "名前、得点、接続状態、早押しと判定の情報は、WebRTCで司会者と参加者の間で共有します。接続サーバーや外部のSTUN・TURNは使いません。カメラ映像は端末内でQRの読み取りだけに使います。接続情報にはネットワーク情報が含まれるため、信頼できる相手にだけ見せてください。",
+          "helpNotesTitle": "困ったときは",
+          "helpNetwork": "カメラを使うにはHTTPSで開き、利用を許可してください。同じWi-Fiでもゲスト用の回線やVPNでは直接通信ができない場合があります。別のブラウザやネットワークもお試しください。",
+          "helpRecovery": "接続が切れたら、受付前に司会者が該当者の「…」から「得点を引き継いで再接続」を選び、新しいQRでつなぎ直せます。",
+          "helpStorage": "ブラウザに保存するのは、言語と効果音の設定だけです。司会者がページを再読み込みするか終了すると、全員の接続と得点が失われます。"
         },
-        en: {
-          helpTitle: 'How to use & notes', close: 'Close',
-          helpBasicsTitle: 'Basics',
-          helpStep1: 'Type or paste your text.',
-          helpStep2: 'Select Copy for the full text, or edit the filename and select Download.',
-          helpStep3: 'After Use sample or Clear, select Undo to restore your text. Editing the text dismisses Undo.',
-          helpPrivacyTitle: 'Privacy',
-          helpPrivacyBody: 'Your text stays in this browser. The app never uploads it.',
-          helpNotesTitle: 'Notes',
-          helpNoteStorage: 'The browser saves your text automatically when it can. Download a copy to keep it if storage is unavailable or you clear your site data.',
-          helpNoteCounts: 'Word counts are approximate, especially in languages without spaces between words, such as Japanese.',
-          localBadge: 'Fully local processing', workspaceTitle: 'Text',
-          characters: 'Characters', words: 'Words', lines: 'Lines', editorLabel: 'Text editor',
-          copy: 'Copy', download: 'Download', sample: 'Use sample', clear: 'Clear', savedLocally: 'Saved locally', notSaved: 'Local storage unavailable. Save important text to a file.', notYetSaved: 'Not saved yet', downloadFailed: 'Could not save text', outputFilename: 'Output filename', outputFilenameHint: 'The .txt extension is added automatically', undo: 'Undo', undone: 'Restored',
-          confirmTitle: 'Confirm', confirmAction: 'Continue', cancel: 'Cancel',
-          buildInfo: 'About this app', appVersion: 'Version', appLicense: 'License', builtAt: 'Built at',
-          licenseTextTitle: 'Full license text', thirdPartyTitle: 'Third-party libraries and licenses',
-          copied: 'Copied', copyFailed: 'Could not copy', downloaded: 'Download started', cleared: 'Text cleared', restored: 'Sample restored'
+        "en": {
+          "chooseRole": "Choose how to play",
+          "localBadge": "Direct device connection",
+          "host": "Host",
+          "player": "Player",
+          "hostDesc": "Open the buzzers, judge answers and keep score.",
+          "joinDesc": "Turn your phone into a buzzer.",
+          "hostAction": "Host a quiz",
+          "joinAction": "Join a quiz",
+          "localAction": "Play on one device",
+          "localDesc": "2–4 players share the touchscreen or keyboard.",
+          "playerCount": "Number of players",
+          "two": "2 players",
+          "three": "3 players",
+          "four": "4 players",
+          "defaultName": "Player {n}",
+          "localHint": "Names are optional. Each player taps a button or presses the letter shown.",
+          "localGo": "Set up game",
+          "nameTitle": "Join a quiz",
+          "nameLabel": "Nickname",
+          "nameHint": "Your name is visible to the host and other players. Use up to 16 characters.",
+          "namePlaceholder": "For example, Alex",
+          "nameError": "Enter a nickname.",
+          "scanJoin": "Scan the host’s QR",
+          "manualJoin": "Use a code without a camera",
+          "end": "End",
+          "leave": "Leave",
+          "back": "Back",
+          "gameActions": "Game controls",
+          "localMode": "Shared device",
+          "soundOn": "Sound on",
+          "soundOff": "Sound off",
+          "soundUnavailable": "Sound is unavailable. You can still play.",
+          "expand": "Fullscreen",
+          "collapse": "Exit fullscreen",
+          "inviteTitle": "Add a player",
+          "joinTitle": "Connect to the host",
+          "pairSeat": "Reconnect {name}",
+          "pairNote": "Use the same Wi-Fi. Only share QR codes or text codes with people you trust.",
+          "linkTitle": "QR to open this app",
+          "linkHint": "Scan with the phone’s camera app to open the join screen. Then close this window to reveal the pairing QR.",
+          "linkError": "QR unavailable. Open the address below.",
+          "unsupported": "WebRTC is unavailable. Try another browser or play on one device.",
+          "hostCoachOfferTitle": "1. Show this QR to one player",
+          "hostCoachOfferBody": "Ask the player to open this app, choose “Join a quiz” and scan the QR. Hold the camera steady as the pages cycle.",
+          "hostCoachAnswerTitle": "2. Scan the player’s reply",
+          "hostCoachAnswerBody": "Once the camera is ready, ask the player to select “Show reply QR”.",
+          "hostCoachCheckingTitle": "Connecting",
+          "hostCoachCheckingBody": "Keep both screens open.",
+          "hostCoachSlowTitle": "Still connecting",
+          "hostCoachSlowBody": "Check the Wi-Fi on both devices. If needed, generate a new QR and pair again.",
+          "hostCoachFailedTitle": "Could not connect",
+          "hostCoachFailedBody": "Make a new QR and scan it again.",
+          "scanAnswer": "2. Scan reply QR",
+          "scanAnswerHint": "Open your camera when the player has scanned the QR.",
+          "scanReady": "Place the reply QR inside the guide",
+          "createOffer": "Make a new QR",
+          "manualHost": "Pair with text codes",
+          "hostCoachOfferTitleManual": "Exchange connection codes",
+          "hostCoachOfferBodyManual": "Send your connection code to one player. Paste their reply into the field below.",
+          "joinCoachScanTitleManual": "1. Paste the connection code",
+          "joinCoachScanBodyManual": "Paste the entire code from the host and select “Use connection code”.",
+          "joinCoachPrepareTitleManual": "2. Create a reply code",
+          "joinCoachPrepareBodyManual": "Continue when the host is ready to receive your reply.",
+          "joinCoachAnswerTitleManual": "3. Send your reply to the host",
+          "joinCoachAnswerBodyManual": "Copy your reply, give it to the host and keep this screen open until connected.",
+          "createAnswerManual": "Create reply code",
+          "copyOffer": "Copy connection code",
+          "applyAnswer": "Apply reply",
+          "joinCoachScanTitle": "1. Scan the host’s pairing QR",
+          "joinCoachScanBody": "Hold your camera steady until all QR pages have been read.",
+          "joinCoachPrepareTitle": "2. Wait for the host’s camera",
+          "joinCoachPrepareBody": "Wait until the host selects “Scan reply QR” and sees the camera preview.",
+          "joinCoachAnswerTitle": "3. Show the reply QR to the host",
+          "joinCoachAnswerBody": "Hold this screen up to the host’s camera until you’re connected.",
+          "joinCoachFailedTitle": "Could not connect",
+          "joinCoachFailedBody": "Ask the host for a fresh pairing QR and try again.",
+          "prepareTitle": "Connection information received",
+          "createAnswer": "Show reply QR",
+          "scanOffer": "Open camera",
+          "manualOfferReceive": "Paste a connection code",
+          "useOffer": "Use connection code",
+          "sendReply": "Copy the reply code",
+          "invalidSignal": "Check the code. Use the latest code for this invitation.",
+          "pairTimeout": "No quiz data arrived. Pair both devices again.",
+          "cameraUnsupported": "Camera unavailable. Use the text codes.",
+          "cameraFailed": "Could not open the camera. Check permissions or use text codes.",
+          "copyFailed": "Could not copy. Copy the selected code manually.",
+          "players": "Players",
+          "standings": "Scores",
+          "addPlayer": "Add player",
+          "emptyPlayers": "Pair one phone at a time with a QR code.",
+          "count": "{n} connected",
+          "limit": "Up to {n} players.",
+          "addNote": "Connect up to 8 players, one at a time.",
+          "waitToEdit": "Manage players before opening the next question.",
+          "playerJoined": "{name} joined",
+          "manageSeat": "Manage {name}’s connection",
+          "repairSeat": "Reconnect and keep score",
+          "removePlayer": "Remove player",
+          "removeTitle": "Remove {name}?",
+          "removeBody": "This disconnects the player and deletes their score.",
+          "seatOffline": "Reconnecting closes the previous connection and transfers this name and score to the new device.",
+          "seatOnline": "This player is connected.",
+          "resetScores": "Reset scores",
+          "resetTitle": "Reset everyone’s scores?",
+          "resetBody": "Keep all players, set their scores to zero and return to question 1.",
+          "resetAction": "Reset",
+          "exitTitle": "End the quiz?",
+          "exitBody": "This clears all players and scores and closes all connections.",
+          "exitLocalBody": "All player names and scores will be cleared.",
+          "leaveTitle": "Leave the quiz?",
+          "leaveBody": "You will need to pair with the host again to return.",
+          "leaveAction": "Leave",
+          "exitAction": "End quiz",
+          "confirmTitle": "Confirm",
+          "confirmAction": "Continue",
+          "cancel": "Cancel",
+          "question": "Question {n}",
+          "ready": "Standby",
+          "open": "Open",
+          "locked": "First to buzz",
+          "correct": "Correct!",
+          "miss": "Incorrect",
+          "noPlayers": "Waiting for players",
+          "noPlayersHint": "Add a player to get started.",
+          "readyMain": "Ready to play?",
+          "readyHint": "Read your question, then open the buzzers when ready.",
+          "openMain": "Buzzers are open",
+          "openHint": "First to buzz gets to answer.",
+          "noOnline": "Waiting for a connection",
+          "noOnlineHint": "Check that the players are connected.",
+          "start": "Open buzzers",
+          "reopen": "Reopen for others",
+          "correctAction": "Correct +1",
+          "wrongAction": "Incorrect",
+          "undoJudge": "Undo ruling",
+          "restart": "Restart question",
+          "nextQuestion": "Next question",
+          "time": "{time} s",
+          "scored": "+1 point · {n} total",
+          "othersLeft": "Out for this question. {n} still eligible.",
+          "allOut": "No players left to answer.",
+          "timing": "The host uses arrival order. Network delay can affect the result.",
+          "keyboardNote": "Tap your buzzer or press the key shown on it.",
+          "points": "{n} pts",
+          "online": "Connected",
+          "offline": "Offline",
+          "unstable": "Reconnecting…",
+          "out": "Out",
+          "yourTurn": "You’re first!",
+          "yourWin": "Correct! +1",
+          "yourMiss": "Incorrect",
+          "yourWait": "Wait for the host",
+          "openPlayer": "Buzz in now!",
+          "waitPlayer": "The button turns red when you can buzz.",
+          "excluded": "You’re out for this question",
+          "untilNext": "Wait for the next question.",
+          "answering": "{name} buzzed first",
+          "rightAnswer": "{name} is correct!",
+          "wrongAnswer": "{name} missed",
+          "awaitReopen": "Wait for the host to reopen the buzzers.",
+          "awaitJudge": "Say your answer out loud.",
+          "buzz": "BUZZ!",
+          "standby": "Wait",
+          "sent": "Sent",
+          "first": "First!",
+          "stop": "Closed",
+          "pressHint": "Tap the button or press Space",
+          "otherFirst": "Someone else buzzed first.",
+          "lost": "Host disconnected",
+          "lostHint": "Ask the host to show a new QR for your seat.",
+          "rejoin": "Pair again",
+          "waitingNetwork": "Waiting for the connection to recover.",
+          "waitingAck": "Waiting for the host to confirm…",
+          "noAck": "No response. Check the host’s screen.",
+          "helpTitle": "How to use & notes",
+          "close": "Close",
+          "buildInfo": "About this app",
+          "appVersion": "Version",
+          "appLicense": "License",
+          "builtAt": "Built at",
+          "licenseTextTitle": "Full license text",
+          "thirdPartyTitle": "Third-party libraries and licenses",
+          "helpBasicsTitle": "Connect your phones",
+          "helpStep1": "Use the same Wi-Fi and open this app on each device. Select “Host a quiz”. On HTTPS the host can also show “QR to open this app”. Scan that one with the phone’s regular camera.",
+          "helpStep2": "The player selects “Join a quiz”, enters a nickname and scans the pairing QR inside this app. Hold the camera still while the QR pages cycle.",
+          "helpStep3": "The host selects “Scan reply QR”. Once the camera preview is visible, the player chooses “Show reply QR” and shows it to the host. Use “Add player” to pair up to eight players, one at a time.",
+          "helpManual": "Without cameras, transfer the host’s connection code to the player. Choose “Use connection code” then “Create reply code”. Copy the latest reply code back to the host and select “Apply reply”.",
+          "helpPlay": "Play and judge",
+          "helpRules": "The host selects “Open buzzers”. Players tap the red button or press Space. The first player’s name and the time from opening to receipt appear on screen. Answer out loud.",
+          "helpJudge": "A correct answer earns a point. A miss sits out this question. Reopen for others or move on. Undo a ruling before reopening or moving on. “Next question” returns everyone to standby.",
+          "helpLocal": "For 2–4 players sharing one screen, choose “Play on one device”. When the buzzers open, tap your button or press the letter shown on it.",
+          "helpPrivacyTitle": "Privacy and connections",
+          "helpPrivacyBody": "Names, scores, availability, buzzes and results are shared among paired devices over WebRTC. There is no signaling service or external STUN or TURN. Camera frames are decoded locally. Pairing codes can contain network details. Share them only with trusted people.",
+          "helpNotesTitle": "Limits and recovery",
+          "helpNetwork": "Your Wi-Fi must allow direct connections. Guest Wi-Fi and VPNs can block them. For the camera, use HTTPS and allow access. If pairing stalls, try another browser or network.",
+          "helpRecovery": "After a disconnect, before opening a question, the host can use “…” beside the player and select “Reconnect and keep score” to pair again.",
+          "helpStorage": "Only language and sound settings are saved. Reloading or leaving the host page disconnects all players and clears scores."
         }
       };
 
@@ -802,7 +1255,7 @@
         dialog.addEventListener('click', event => {
           const rect = dialog.getBoundingClientRect();
           const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
-          if (outside) finish(false);
+          if (event.target === dialog && outside) finish(false);
         });
 
         return Object.freeze({ ask });
@@ -908,148 +1361,9 @@
       }
       applyLanguage();
 
-      // APP:SCRIPT:BEGIN Replace the text editor logic with the new app.
-      if (!$('[data-starter-workspace]')) return;
-      const textKey = `${APP_CONFIG.slug}:starter-text`;
-      const editor = $('#editor');
-      const outputFilename = $('#outputFilename');
-      let storageSaved = null;
-      let outputGeneration = 0;
-      let pendingUndo = null;
-      let feedback = null;
-      let toastTimer = 0;
-      const downloadUrls = new Set();
-
-      const sampleText = {
-        ja: '旅行の持ち物リスト\n\n・充電器とモバイルバッテリー\n・着替えと洗面用品\n・折りたたみ傘',
-        en: 'Packing list\n\n• Charger and power bank\n• Clothes and toiletries\n• Folding umbrella'
-      };
-
-      function updateStats() {
-        const value = editor.value;
-        const words = value.trim() ? (value.match(/[\p{L}\p{N}]+(?:['’_-][\p{L}\p{N}]+)*/gu) || []).length : 0;
-        $('#characterCount').textContent = new Intl.NumberFormat(language).format([...value].length);
-        $('#wordCount').textContent = new Intl.NumberFormat(language).format(words);
-        $('#lineCount').textContent = new Intl.NumberFormat(language).format(value ? value.split(/\r?\n/).length : 0);
-        $('#saveStatus').textContent = translate(storageSaved === true ? 'savedLocally' : storageSaved === false ? 'notSaved' : 'notYetSaved');
-        $('#saveStatus').classList.toggle('is-warning', storageSaved === false);
-      }
-      // Output feedback can share the toast, but must not shorten or renew Undo.
-      function renderToast() {
-        clearTimeout(toastTimer);
-        const now = performance.now();
-        if (feedback && feedback.until <= now) feedback = null;
-        if (pendingUndo && pendingUndo.until <= now) pendingUndo = null;
-        const notices = [feedback, pendingUndo].filter(Boolean);
-        if (!notices.length) return AppToast.dismiss();
-        showToast(notices.map(item => translate(item.key)).join(' · '), {
-          duration: 0,
-          tone: feedback?.tone,
-          actionLabel: pendingUndo ? translate('undo') : '',
-          onAction: pendingUndo ? undoEdit : null
-        });
-        const nextExpiry = Math.min(...notices.map(item => item.until));
-        toastTimer = setTimeout(renderToast, Math.ceil(nextExpiry - now));
-      }
-      function report(key, tone = 'default') {
-        feedback = { key, tone, until: performance.now() + 3200 };
-        renderToast();
-      }
-      function saveText(undo = null) {
-        outputGeneration += 1;
-        pendingUndo = undo;
-        feedback = null;
-        storageSaved = writeStorage(textKey, editor.value);
-        updateStats();
-        renderToast();
-      }
-      function replaceText(value, key, duration) {
-        const before = editor.value;
-        if (before === value) return;
-        editor.value = value;
-        saveText({ key, before, until: performance.now() + duration });
-        if (!value) editor.focus();
-      }
-      function undoEdit() {
-        if (!pendingUndo || pendingUndo.until <= performance.now()) return renderToast();
-        editor.value = pendingUndo.before;
-        saveText();
-        editor.focus();
-        report('undone');
-      }
-      async function copyText() {
-        const generation = ++outputGeneration;
-        const previousFocus = document.activeElement;
-        let copied = false;
-        try {
-          await navigator.clipboard.writeText(editor.value);
-          copied = true;
-        } catch {
-          if (generation !== outputGeneration) return;
-          // A delayed denial must not select text after the user moved elsewhere.
-          if (document.activeElement === previousFocus) {
-            const { selectionStart, selectionEnd, selectionDirection } = editor;
-            try {
-              editor.focus({ preventScroll: true });
-              editor.select();
-              copied = document.execCommand('copy');
-            } catch { /* Report failure below. */ }
-            finally {
-              editor.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
-              if (previousFocus === document.body) editor.blur();
-              else if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
-            }
-          }
-        }
-        if (generation === outputGeneration) report(copied ? 'copied' : 'copyFailed', copied ? 'success' : 'warning');
-      }
-      function normalize(value,extension='txt',fallback='output'){
-        const ext=String(extension).replace(/^\./,'').toLowerCase();if(!/^[a-z0-9]{1,12}$/.test(ext))throw new TypeError('invalid extension');
-        const clean=s=>String(s??'').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,'-').trim().replace(/[. ]+$/g,'');
-        let base=clean(value);if(base.toLowerCase().endsWith('.'+ext))base=base.slice(0,-ext.length-1).trim().replace(/[. ]+$/g,'');base=base||clean(fallback)||'output';
-        base=base.replace(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?=\.|$)/i,'$1-file');
-        const chars=Array.from(base).slice(0,120);const encoder=new TextEncoder();while(chars.length&&encoder.encode(chars.join('')+'.'+ext).length>240)chars.pop();
-        return (chars.join('').replace(/[. ]+$/g,'')||'output')+'.'+ext;
-      }
-      function normalizedFilenameBase() {
-        return normalize(outputFilename.value,'txt',APP_CONFIG.slug||'text').slice(0,-4);
-      }
-      function downloadText() {
-        outputGeneration += 1;
-        let url, anchor;
-        try {
-          const filenameBase = normalizedFilenameBase();
-          outputFilename.value = filenameBase;
-          url = URL.createObjectURL(new Blob([editor.value], { type: 'text/plain;charset=utf-8' }));
-          downloadUrls.add(url);
-          anchor = document.createElement('a');
-          anchor.href = url; anchor.download = filenameBase + '.txt'; anchor.hidden = true;
-          document.body.append(anchor); anchor.click();
-          report('downloaded', 'success');
-        } catch { report('downloadFailed', 'warning'); }
-        finally {
-          anchor?.remove();
-          if(url) setTimeout(()=>{URL.revokeObjectURL(url);downloadUrls.delete(url);},60000);
-        }
-      }
-
-      window.addEventListener('pagehide',()=>{for(const url of downloadUrls) URL.revokeObjectURL(url);downloadUrls.clear();});
-      editor.addEventListener('input', () => saveText());
-      outputFilename.addEventListener('blur', () => { outputFilename.value = normalizedFilenameBase(); });
-      $('#copyButton').addEventListener('click', copyText);
-      $('#downloadButton').addEventListener('click', downloadText);
-      $('#sampleButton').addEventListener('click', () => replaceText(sampleText[language], 'restored', 3200));
-      $('#clearButton').addEventListener('click', () => replaceText('', 'cleared', 5000));
-
-      const storedText = readStorage(textKey);
-      editor.value = storedText ?? sampleText[language];
-      storageSaved = storedText !== null ? true : null;
-      outputFilename.value = APP_CONFIG.slug || 'text';
-      document.addEventListener('app:languagechange', () => {
-        updateStats();
-        if (feedback || pendingUndo) renderToast();
-      });
-      updateStats();
+      // APP:SCRIPT:BEGIN
+      __QUIZ_ENGINE__
+      __QUIZ_APP__
       // APP:SCRIPT:END
     })();
   </script>
