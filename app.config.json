@@ -1,0 +1,26 @@
+{
+  "$schema": "./schemas/app-config.schema.json",
+  "name": "Single HTML App Starter",
+  "nameJa": "単一HTMLアプリ スターター",
+  "slug": "single-html-app-starter",
+  "version": "1.4.0",
+  "description": "Count characters, words, and lines as you type.",
+  "descriptionJa": "文字数・単語数・行数を確認できます。",
+  "defaultLanguage": "auto",
+  "repository": {
+    "owner": "OWNER",
+    "name": "single-html-app-template"
+  },
+  "build": {
+    "output": "dist/index.html",
+    "blockRuntimeNetwork": true,
+    "selfExtract": {
+      "enabled": true,
+      "output": "dist/index.self-extract.html"
+    },
+    "sizeBudget": {
+      "readableWarningMb": 25,
+      "selfExtractWarningMb": 12
+    }
+  }
+}

@@ -1,0 +1,11 @@
+.cache/
+dist/*
+!dist/.gitkeep
+*.tmp
+*.part
+.DS_Store
+Thumbs.db
+
+release/
+node_modules/
+test-results/
