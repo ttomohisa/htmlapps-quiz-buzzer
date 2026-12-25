@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Include the original Apache 2.0 license for the bundled jsQR decoder.
+
 ## 1.1.1
 
 - Give each player a round buzzer on a shared device. Keep the circles equal in size across standby, buzzing and judging, including the three-player row on phones.

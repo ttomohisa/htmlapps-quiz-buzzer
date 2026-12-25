@@ -73,3 +73,7 @@ pwsh -NoProfile -File scripts/check-repository.ps1
 ## License
 
 [MIT](LICENSE). The qrcode-generator and jsQR licenses are included in [third-party notices](THIRD_PARTY_NOTICES.md) and inside **About this app**.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
