@@ -47,6 +47,12 @@ function positionView() {
 compactGame.addEventListener('change', () => {
   if (['host', 'player'].includes(view) && !dialogOpen()) positionView();
 });
+// WebKit can change the scroll offset as its toolbar retracts, even when
+// the viewport stays in landscape. Only realign a clipped buzzer panel.
+window.addEventListener('resize', () => {
+  if (view !== 'host' || mode !== 'local' || game.players.length !== 3 || !compactGame.matches || dialogOpen()) return;
+  if ($('#localPads').getBoundingClientRect().bottom > innerHeight) positionView();
+});
 
 for (const dialog of all('dialog.setup')) {
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());

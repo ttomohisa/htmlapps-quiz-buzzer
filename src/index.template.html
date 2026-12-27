@@ -743,6 +743,9 @@
     </div>
     <div class="dialog-body">
       <!-- APP:HELP:BEGIN -->
+      <p data-i18n="helpIntro"></p>
+      <h3 data-i18n="localAction"></h3>
+      <p data-i18n="helpLocal"></p>
       <h3 data-i18n="helpBasicsTitle"></h3>
       <ol>
         <li data-i18n="helpStep1"></li>
@@ -754,17 +757,16 @@
       <p data-i18n="helpRules"></p>
       <p data-i18n="helpJudge"></p>
       <p data-i18n="helpNext"></p>
-      <p data-i18n="helpLocal"></p>
       <p data-i18n="helpFull"></p>
-      <h3 data-i18n="helpPrivacyTitle"></h3>
-      <p data-i18n="helpPrivacyBody"></p>
       <h3 data-i18n="helpNotesTitle"></h3>
       <ul>
         <li data-i18n="timing"></li>
         <li data-i18n="helpNetwork"></li>
         <li data-i18n="helpRecovery"></li>
-        <li data-i18n="helpStorage"></li>
       </ul>
+      <h3 data-i18n="helpPrivacyTitle"></h3>
+      <p data-i18n="helpPrivacyBody"></p>
+      <p data-i18n="helpStorage"></p>
       <!-- APP:HELP:END -->
       <details data-bk-about class="help-build-info">
         <summary>
@@ -1060,7 +1062,7 @@
           "othersLeft": "この問題はお休み",
           "allOut": "解答できる人がいません",
           "timing": "司会端末に届いた順で判定します。通信遅延で順番が変わることがあります。",
-          "keyboardNote": "各ボタンをタップするか、表示されたキーを押してください。",
+          "keyboardNote": "自分のボタンか、表示されたキーを押します。",
           "points": "{n}点",
           "online": "接続中",
           "offline": "切断",
@@ -1101,6 +1103,7 @@
           "builtAt": "生成日時",
           "licenseTextTitle": "ライセンス全文",
           "thirdPartyTitle": "使用ライブラリ・ライセンス",
+          "helpIntro": "最初にボタンを押した人を表示し、正解した人に得点を付けます。問題は各自で用意してください。",
           "helpBasicsTitle": "スマホをつなぐ",
           "helpStep1": "全員で同じWi-Fiに接続し、このアプリを開きます。司会者は「司会を始める」を押します。Web版の「アプリを開くQR」は、参加者がスマホの標準カメラでこのアプリを開くときに使います。",
           "helpStep2": "参加者は「クイズに参加」で名前を入力し、アプリのカメラで司会者の接続QRを読み取ります。複数のQRが順番に表示される間、カメラを動かさないでください。",
@@ -1110,7 +1113,7 @@
           "helpRules": "司会者が「受付を開始」を押すと、参加者のボタンが赤くなります。タップかスペースキーで押してください。司会画面に最初の1人の名前と、受付から信号が届くまでの時間が表示されます。「あなたの番です」と表示されたら、声に出して答えます。",
           "helpJudge": "正解で1点。不正解ならその問題だけお休みです。残りの人で受付を再開できます。再開や次の問題へ進む前なら「判定を戻す」で訂正できます。",
           "helpNext": "「第2問を開始」などのボタンで次の問題の受付がすぐに始まります。参加者の変更や読み上げの時間が必要なら「次の問題を準備」で受付前に進みます。司会者はスペースキーで受付、Oキーで正解、Xキーで不正解を選べます。",
-          "helpLocal": "「この端末だけで遊ぶ」では2〜4人で1画面を共有します。受付中に自分のボタンをタップするか、対応する英字キーを押します。",
+          "helpLocal": "2〜4人で画面を共有できます。人数を選び、「対戦画面へ」を押します。スマホで3人対戦をするときは、1人目が左上、2人目が右上、3人目が下中央です。赤くなったら自分のボタンをタップするか、表示されたキーを押します。",
           "helpFull": "司会者も参加者も右上の全画面ボタンで表示を広げられます。全画面の間は対応ブラウザで自動消灯を抑えます。省電力設定などによっては画面が消えることがあります。",
           "helpPrivacyTitle": "通信とプライバシー",
           "helpPrivacyBody": "名前、得点、接続状態、早押しと判定の情報は、WebRTCで司会者と参加者の間で共有します。接続サーバーや外部のSTUN・TURNは使いません。カメラ映像は端末内でQRの読み取りだけに使います。接続情報にはネットワーク情報が含まれるため、信頼できる相手にだけ見せてください。",
@@ -1265,7 +1268,7 @@
           "othersLeft": "Out this question",
           "allOut": "No one left to buzz",
           "timing": "The host uses arrival order. Network delay can affect the result.",
-          "keyboardNote": "Tap your buzzer or press the key shown on it.",
+          "keyboardNote": "Tap your buzzer or press its key.",
           "points": "{n} pts",
           "online": "Connected",
           "offline": "Offline",
@@ -1306,6 +1309,7 @@
           "builtAt": "Built at",
           "licenseTextTitle": "Full license text",
           "thirdPartyTitle": "Third-party libraries and licenses",
+          "helpIntro": "See who buzzed first and award points for correct answers. Bring your own questions.",
           "helpBasicsTitle": "Connect your phones",
           "helpStep1": "Use the same Wi-Fi and open this app on each device. Select “Host a quiz”. On HTTPS the host can also show “QR to open this app”. Scan that one with the phone’s regular camera.",
           "helpStep2": "The player selects “Join a quiz”, enters a nickname and scans the pairing QR inside this app. Hold the camera still while the QR pages cycle.",
@@ -1315,7 +1319,7 @@
           "helpRules": "The host selects “Open buzzers”. Players tap the red button or press Space. The host sees who buzzed first and how long it took the signal to arrive. When you see “Your turn”, say your answer out loud.",
           "helpJudge": "A correct answer earns a point. A player who misses sits out the rest of that question. You can reopen for others or undo your ruling before reopening or moving on.",
           "helpNext": "“Start question 2” opens the next question immediately. Choose “Standby” to pause first, read the next question or manage players. Hosts can press Space to open the buzzers, O for correct or X for incorrect.",
-          "helpLocal": "For 2–4 players sharing one screen, choose “Play on one device”. When the buzzers open, tap your button or press the letter shown on it.",
+          "helpLocal": "Choose 2–4 players and select “Set up game”. With three players on a phone, players 1 and 2 are at the top left and top right. Player 3 is centered below them. When the buzzers turn red, tap your button or press its letter key.",
           "helpFull": "Hosts and players can expand the game with the fullscreen button. Supported browsers try to keep the screen awake in this mode. Power saving settings may still turn off the screen.",
           "helpPrivacyTitle": "Privacy and connections",
           "helpPrivacyBody": "Names, scores, availability, buzzes and results are shared among paired devices over WebRTC. There is no signaling service or external STUN or TURN. Camera frames are decoded locally. Pairing codes can contain network details. Share them only with trusted people.",

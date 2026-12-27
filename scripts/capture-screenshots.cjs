@@ -31,6 +31,11 @@ run(async visit => {
     await shared.mouse.move(0, 0);
     await shared.waitForFunction(() => parseFloat(document.querySelector('#elapsed').textContent) >= .5);
     await shot(shared, 'screenshot-shared' + suffix + '.png');
+    if (count === 3) {
+      await shared.tap('.pad:last-child');
+      await shared.waitForSelector('#judgeCorrect');
+      await shot(shared, 'screenshot-shared-three-answer.png');
+    }
     await shared.close();
   }
 
@@ -56,6 +61,10 @@ run(async visit => {
   await shot(players[1], 'screenshot-answer.png');
   await host.locator('#appToast.show').waitFor({ state: 'hidden' });
   await shot(host, 'screenshot.png');
+  await host.click('#languageButton');
+  await host.mouse.move(0, 0);
+  await shot(host, 'screenshot-en.png');
+  await host.click('#languageButton');
   await host.click('#judgeCorrect');
   await host.mouse.move(0, 0);
   await shot(host, 'screenshot-result.png');

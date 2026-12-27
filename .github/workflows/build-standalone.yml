@@ -26,6 +26,9 @@ on:
       - "scripts/build-self-extract.ps1"
       - "scripts/verify-self-extract.ps1"
       - ".github/workflows/build-standalone.yml"
+      - ".github/workflows/preview*.yml"
+      - ".github/scripts/preview-cleanup.cjs"
+      - ".github/scripts/preview-browser.cjs"
 
 permissions:
   contents: read
@@ -54,7 +57,7 @@ jobs:
       - name: Release and component unit tests
         shell: pwsh
         run: |
-          node --test tests/release.test.cjs tests/webrtc-scan-guide.test.mjs tests/webrtc-camera.test.mjs tests/webrtc-lifecycle.test.mjs tests/component-contracts.test.cjs
+          node --test tests/release.test.cjs tests/webrtc-scan-guide.test.mjs tests/webrtc-camera.test.mjs tests/webrtc-lifecycle.test.mjs tests/component-contracts.test.cjs tests/preview-cleanup.test.cjs tests/preview-browser.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed.' }
 
       - name: Install browser test tooling
