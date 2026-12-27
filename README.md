@@ -4,7 +4,7 @@ Turn phones on the same Wi-Fi into buzzers and see the first player and everyone
 
 **[Open the app](https://ttomohisa.github.io/htmlapps-quiz-buzzer/)** · [Join as a player](https://ttomohisa.github.io/htmlapps-quiz-buzzer/#join) · [Download](https://github.com/ttomohisa/htmlapps-quiz-buzzer/releases/latest) · [日本語](README.ja.md)
 
-![The host has locked question 7 for Haruto and can judge the answer. Four players are connected.](assets/screenshot.png)
+![The host has locked question 7 for Haruto and can judge the answer. Four players are connected.](assets/screenshot-en.png)
 
 [Role selection](assets/screenshot-home.png) · [Mobile start screen](assets/screenshot-home-mobile.png) · [Live buzzer](assets/screenshot-mobile.png) · [First to buzz](assets/screenshot-answer.png) · [After a ruling](assets/screenshot-result.png) · [Shared keyboard](assets/screenshot-shared.png) · [Shared touchscreen](assets/screenshot-shared-mobile.png)
 
@@ -38,7 +38,7 @@ Use the same Wi-Fi and the same version of the app on all devices. Start with th
 
 **Fullscreen** is available to hosts and players. Use the button at the top right. While expanded, supported browsers try to keep the screen awake. The device may override this in power saving mode.
 
-**On a shared screen**, choose **Play on one device** and select the number of players. Each player has a [round buzzer with their name and score](assets/screenshot-shared-three.png). Tap it or press the corresponding key. They are `A L` for two, `A G L` for three and `A F J L` for four.
+**On a shared screen**, choose **Play on one device**, select the number of players and tap **Set up game**. With [three players on a phone](assets/screenshot-shared-three.png), player 1 is at the top left, player 2 at the top right and player 3 in the center below them. Tap your red buzzer. The [first player's buzzer](assets/screenshot-shared-three-answer.png) turns green. The keyboard shortcuts are `A L` for two players, `A G L` for three and `A F J L` for four.
 
 ## Privacy
 
@@ -58,6 +58,8 @@ Use a current browser with WebRTC data channels such as Chrome, Edge or Firefox.
 ## Single-file downloads
 
 Download `quiz-buzzer.html` from the [latest release](https://github.com/ttomohisa/htmlapps-quiz-buzzer/releases/latest) and open it directly. The smaller `quiz-buzzer.self-extract.html` needs the browser’s `DecompressionStream` API. Each file runs independently. Multiplayer still needs a local network. Use manual codes or the web version if camera permissions are restricted for local files.
+
+On Windows, extract the source archive and double-click `start-local.bat` to open the included `quiz-buzzer.html` in your default browser.
 
 ## Build
 

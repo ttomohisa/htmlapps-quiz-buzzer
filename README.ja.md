@@ -38,7 +38,7 @@
 
 **全画面**は司会と参加者のどちらでも使えます。右上の全画面ボタンで切り替えます。対応ブラウザでは全画面の間だけ自動消灯を抑えます。省電力設定などで画面が消えることもあります。
 
-**1台で遊ぶ**場合は最初の画面で「この端末だけで遊ぶ」を選びます。人数を決めたら「対戦画面へ」。[3人対戦の画面](assets/screenshot-shared-three.png)のように、それぞれの名前と得点が丸いボタンに表示されます。自分のボタンをタップするか、2人なら `A L`、3人なら `A G L`、4人なら `A F J L` の対応するキーを押します。
+**1台で遊ぶ**場合は「この端末だけで遊ぶ」で人数を選び、「対戦画面へ」を押します。[スマホでの3人対戦](assets/screenshot-shared-three.png)では、左上が1人目、右上が2人目、下中央が3人目です。赤くなったら自分のボタンをタップしてください。[解答権を取った人](assets/screenshot-shared-three-answer.png)のボタンが緑色に変わります。キーボードでは、2人なら `A L`、3人なら `A G L`、4人なら `A F J L` が使えます。
 
 ## 通信とプライバシー
 
@@ -58,6 +58,8 @@
 ## HTMLを保存して使う
 
 [リリース](https://github.com/ttomohisa/htmlapps-quiz-buzzer/releases/latest)の `quiz-buzzer.html` はそのまま開ける通常版です。小さい `quiz-buzzer.self-extract.html` はブラウザの `DecompressionStream` で展開されます。どちらもHTMLファイル1個で動作します。端末間で遊ぶにはWi-Fiが必要です。保存したファイルでカメラを使えないときは手動コードかWeb版をお使いください。
+
+Windowsでソース一式を展開した場合は、`start-local.bat` をダブルクリックすると同じフォルダーの `quiz-buzzer.html` を開けます。
 
 ## 開発
 

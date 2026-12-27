@@ -16,7 +16,7 @@ Edit `src/index.template.html`, `src/icons.svg`, `src/quiz.css`, `src/quiz.js`, 
 ## Checks
 
 ```powershell
-node --test tests/release.test.cjs tests/component-contracts.test.cjs tests/webrtc-scan-guide.test.mjs tests/webrtc-camera.test.mjs tests/webrtc-lifecycle.test.mjs
+node --test tests/release.test.cjs tests/component-contracts.test.cjs tests/webrtc-scan-guide.test.mjs tests/webrtc-camera.test.mjs tests/webrtc-lifecycle.test.mjs tests/preview-browser.test.cjs tests/preview-cleanup.test.cjs
 npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.58.2
 npx playwright install chromium firefox webkit
 foreach ($engine in 'chromium', 'firefox', 'webkit') {
@@ -32,7 +32,7 @@ node scripts/capture-screenshots.cjs
 
 The two `starter-` filenames are entry points shared with the template workflows. They run the quiz’s layout and gameplay checks. `component-contracts.test.cjs` loads the quiz engine cases. Chromium also runs real multi-player WebRTC sessions and scans rendered QR images through simulated camera streams. Set `BK_TEST_RTC=1` to run the multi-player cases on another browser with support for direct local connections. Browser automation requires permission to communicate locally. Check physical phones separately using [the device checklist](VERIFY_OFFLINE.md).
 
-The screenshot script pairs four real browser contexts and plays six rounds before capturing the seventh. Avoid including pairing codes, personal information or diagnostic details in public images.
+The screenshot script captures the three-player phone layout and the winning buzzer. It also pairs four browser contexts and plays six rounds before capturing the seventh in both languages. Avoid including pairing codes, personal information or diagnostic details in public images.
 
 ## Releases
 

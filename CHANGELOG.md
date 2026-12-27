@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.1.2
 
+- Enlarge three-player buzzers on phones. Players 1 and 2 share the top row and player 3 sits below them. In landscape the quiz controls move alongside the triangle.
+- Add an English screenshot, a Windows launcher for the included HTML and checks for the offline licenses, version copying, phone layout and PR previews.
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 - Include the original Apache 2.0 license for the bundled jsQR decoder.
+
+[Release notes](docs/releases/v1.1.2.md)
 
 ## 1.1.1
 
